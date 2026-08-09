@@ -1,29 +1,34 @@
 # Treadmill Lab Launch Checklist
 
 Canonical production URL: not assigned; planned preview default is `https://treadmill-calculator-free.vercel.app`
-Launch status: local implementation in progress; no external deployment claimed
+Launch status: local-ready; external preview not deployed or claimed
 
 ## Release identity
 
 - Repository: local independent repository `treadmill-calculator`
 - Deployment provider/project: Vercel / `treadmill-calculator-free` planned, not created or verified here
+- Verified source commit: `7046b63` (local acceptance; not deployed)
 - Deployed source commit: not deployed
 - Deployment ID: not deployed
 - Preview URL: not verified
 
 ## Automated and browser verification
 
-- Typecheck/lint/tests/build/static verification: pending final acceptance run
-- Desktop/mobile/core/failure flows: pending final local browser acceptance
-- Sitemap route count and public HTTP results: 9 expected; production HTTP pending deployment
+- Typecheck/lint/tests/build/static verification: PASS on 2026-08-10; 27/27 tests and 9-page noindex static contract
+- Index-enabled gate: PASS in a separate `NEXT_PUBLIC_INDEX_SITE=true` build; final checked output rebuilt with noindex
+- Desktop/mobile/core/failure flows: PASS locally at 1280×900 and 390×844
+- Valid flows: 10 km/h for 30 minutes = 5 km; 10:00 min/mile for 30 minutes = 3 miles
+- Failure recovery: negative incline produced a readable error, then a corrected value recalculated successfully
+- Browser console: 0 warnings and 0 errors during representative flows
+- Sitemap route count and public HTTP results: 9/9 local routes returned HTTP 200; production HTTP pending deployment
 - HTTPS/canonical/apex/www path and query-string behavior: pending custom domain
 - Security headers: static `_headers` configured; public response pending deployment
 
 ## Brand assets
 
 - Header/Footer mark and editable SVG source: implemented locally
-- ICO, 16/32, Apple 180, Android 192/512, Manifest: generated locally
-- 1200×630 social image and page-specific share metadata: implemented locally
+- ICO, 16/32, Apple 180, Android 192/512, Manifest: generated and returned HTTP 200 locally
+- 1200×630 social image and page-specific share metadata: implemented, visually checked, and returned HTTP 200 locally
 - Custom-domain asset and HTML verification: pending deployment
 
 ## GA4 and privacy
