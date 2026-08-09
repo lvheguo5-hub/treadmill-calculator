@@ -20,15 +20,22 @@ const brandGenerator = fileURLToPath(
   new URL("../scripts/generate-brand-assets.mjs", import.meta.url),
 );
 
-test("pins the supported May 2026 Next.js security release", async () => {
+test("pins the current supported Next.js 16 release and flat ESLint config", async () => {
   const packageJson = await read("package.json").then(JSON.parse);
+  const eslintConfig = await read("eslint.config.mjs");
 
-  assert.equal(packageJson.dependencies.next, "15.5.18");
-  assert.equal(packageJson.devDependencies["eslint-config-next"], "15.5.18");
+  assert.equal(packageJson.dependencies.next, "16.3.0");
+  assert.equal(packageJson.devDependencies["eslint-config-next"], "16.3.0");
+  assert.equal(packageJson.devDependencies.eslint, "9.39.5");
   assert.equal(packageJson.dependencies.react, "18.3.1");
   assert.equal(packageJson.dependencies["react-dom"], "18.3.1");
-  assert.match(packageJson.scripts.lint, /^eslint /);
+  assert.equal(packageJson.scripts.lint, "eslint . --max-warnings=0");
   assert.doesNotMatch(packageJson.scripts.lint, /next lint/);
+  assert.match(eslintConfig, /defineConfig/);
+  assert.match(eslintConfig, /eslint-config-next\/core-web-vitals/);
+  assert.match(eslintConfig, /eslint-config-next\/typescript/);
+  assert.match(eslintConfig, /globalIgnores/);
+  await assert.rejects(read(".eslintrc.json"), /ENOENT/);
 });
 
 test("approved design records the supported framework and crawl contract", async () => {
@@ -39,7 +46,7 @@ test("approved design records the supported framework and crawl contract", async
   ]);
 
   for (const document of [spec, plan, readme]) {
-    assert.match(document, /Next\.js 15\.5\.18/);
+    assert.match(document, /Next\.js 16\.3\.0/);
   }
   assert.match(spec, /noindex.*robots.*Allow:\s*\//is);
   assert.match(plan, /noindex.*robots.*Allow:\s*\//is);

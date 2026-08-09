@@ -21,12 +21,12 @@
 
 ## SEO 与发布
 
-- Next.js 15.5.18 + React 18 静态导出，从 Web Chuhai 模板复用信任页、品牌资产、sitemap、robots 和验收脚本。Next.js 14.x 已不在官方支持范围，15.5.18 是 2026-05 安全公告要求的修复版本。
+- Next.js 16.3.0 Active LTS + React 18 静态导出，从 Web Chuhai 模板复用信任页、品牌资产、sitemap、robots 和验收脚本。Next.js 14.x 已不在官方支持范围；本站固定 16.3.0，并以官方 npm registry 的 production audit 零 high 作为发布门禁。
 - 每页唯一 Title、Description、H1 和 canonical；长尾页不是只换关键词的重复页。
 - Vercel 预览项目名：`treadmill-calculator-free`。
 - 预览阶段 `NEXT_PUBLIC_INDEX_SITE=false`，每页 `robots` 和 `googlebot` meta 均为 noindex；`robots.txt` 保持 `Allow: /`，让爬虫能读到页面级 noindex。绑定自定义域名并核对 canonical 后才切换为 `true`。
 - 新 GA4 Property/Data Stream 在账号门禁完成前记为 `analytics-pending`，不借用其他站的 Measurement ID。
-- 安全依据：[Next.js Support Policy](https://nextjs.org/support-policy) 与 [Next.js May 2026 security release](https://vercel.com/changelog/next-js-may-2026-security-release)。
+- 安全依据：[Next.js Support Policy](https://nextjs.org/support-policy) 与 [July 2026 Security Release](https://nextjs.org/blog/july-2026-security-release)。
 
 ## 不做
 

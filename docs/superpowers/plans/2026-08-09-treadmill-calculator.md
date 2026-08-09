@@ -6,7 +6,7 @@
 
 **Architecture:** Copy the approved static SEO template, keep math in a dependency-free ESM module, and have one React calculator component accept a page mode. The site exports static HTML; all calculations and analytics gating remain browser-local.
 
-**Tech Stack:** Next.js 15.5.18, React 18, TypeScript, Node test runner, CSS, Vercel static deployment. The pin follows the [Next.js support policy](https://nextjs.org/support-policy) and [May 2026 security release](https://vercel.com/changelog/next-js-may-2026-security-release).
+**Tech Stack:** Next.js 16.3.0 Active LTS, React 18, TypeScript, Node test runner, ESLint 9 flat config, CSS, Vercel static deployment. The pin follows the [Next.js support policy](https://nextjs.org/support-policy), the [July 2026 security release](https://nextjs.org/blog/july-2026-security-release), and the official npm production audit gate.
 
 ---
 
@@ -76,7 +76,7 @@
 **Files:**
 - Modify: `docs/launch-checklist.md`
 
-- [ ] Pin Next.js and `eslint-config-next` to 15.5.18, force metadata routes static, and run `npm run verify`; expected result is exit 0.
+- [ ] Pin Next.js and `eslint-config-next` to 16.3.0 with ESLint 9 flat config, force metadata routes static, run the official-registry production audit, and run `npm run verify`; expected result is exit 0 with no high-severity production finding.
 - [ ] Run `git diff --check` and a secret/placeholder scan for `REPLACE_BEFORE_LAUNCH`, template domains, other product names, Google IDs, tokens, and email addresses.
 - [ ] Start the production build locally and verify homepage plus three tool routes at desktop/mobile widths, one valid calculation, one invalid calculation, robots, sitemap, icons, and OG image.
 - [ ] Record the verified source commit and unresolved external states without inventing a deployment ID or URL.

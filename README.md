@@ -4,8 +4,9 @@ Treadmill Lab is a static, browser-only treadmill calculator for pace, distance,
 incline effort, and estimated calories. It includes three focused routes plus
 About, Contact, Privacy Policy, Terms, and Disclaimer pages.
 
-Runtime baseline: Next.js 15.5.18 with React 18. The framework pin follows the
-May 2026 security release and keeps the site on a supported Next.js major.
+Runtime baseline: Next.js 16.3.0 Active LTS with React 18. The release gate
+requires a zero-high production dependency audit against the official npm
+registry.
 
 ## Local use
 
