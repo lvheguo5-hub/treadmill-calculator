@@ -48,8 +48,10 @@ export default function TreadmillCalorieCalculatorPage() {
         <section>
           <h2>Formula</h2>
           <p>
-            Calories = VO₂ (ml/kg/min) × weight (kg) ÷ 1,000 × 5 × minutes. The walking
-            equation is used below 8 km/h; the running equation is used at 8 km/h and above.
+            Calories = VO₂ (ml/kg/min) × weight (kg) ÷ 1,000 × 5 × minutes. Select
+            Walking or Running to control the equation. The walking equation is intended for
+            speeds up to 6 km/h; the running equation is intended for speeds at or above 8 km/h.
+            The selected equation stays in use, with a scope warning outside its intended range.
           </p>
           <p className="source-list">
             Source: <a href="https://acsm.org/commonly-used-equations-provided-on-exams/" target="_blank" rel="noreferrer">American College of Sports Medicine metabolic equation reference</a>.

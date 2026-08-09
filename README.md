@@ -40,7 +40,9 @@ and 1200×630 social card with `npm run generate:brand`.
 ## Calculation boundaries
 
 Unit conversion uses exactly 1 mile = 1.609344 km. Distance is speed multiplied
-by time. Oxygen demand uses the ACSM walking equation below 8 km/h and running
-equation at or above 8 km/h; calorie output converts that estimate and displays
-an illustrative ±10% band. These are general estimates, not medical advice or
-individual training guidance.
+by time. The user selects Walking or Running, and that explicit choice controls
+the oxygen-demand equation without a speed-based switch. The walking equation is
+intended for speeds up to 6 km/h; the running equation is intended for speeds at
+or above 8 km/h. An out-of-range selection produces a scope warning, not an input
+error. Calorie output displays an illustrative ±10% band. These are general
+estimates, not medical advice or individual training guidance.

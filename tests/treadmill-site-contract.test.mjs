@@ -141,6 +141,21 @@ test("SEO pages expose page-specific social metadata and visible method sources"
   assert.doesNotMatch(publicCopy, /medically accurate|medical accuracy/i);
 });
 
+test("public formula copy follows explicit activity selection without a speed switch", async () => {
+  const sources = await Promise.all([
+    read("app/treadmill-calorie-calculator/page.tsx"),
+    read("app/treadmill-incline-calculator/page.tsx"),
+    read("app/disclaimer/page.tsx"),
+    read("README.md"),
+  ]);
+  const publicCopy = sources.join("\n");
+
+  assert.match(publicCopy, /select(?:ion)? Walking or Running|select Walking or Running/i);
+  assert.match(publicCopy, /walking equation.*up to 6 km\/h/is);
+  assert.match(publicCopy, /running equation.*at or above\s+8 km\/h/is);
+  assert.doesNotMatch(publicCopy, /walking equation (?:is used )?below 8 km\/h/i);
+});
+
 test("product-owned brand sources and analytics-pending decision are recorded", async () => {
   const [icon, social, checklist, readme, env] = await Promise.all([
     read("public/favicon-source.svg"),

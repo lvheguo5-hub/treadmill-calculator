@@ -41,8 +41,9 @@ export default function TreadmillInclineCalculatorPage() {
         <section>
           <h2>How it works</h2>
           <p>
-            Enter belt speed and the machine&apos;s incline percentage. The calculator expresses
-            grade as a decimal and applies it to the ACSM walking or running equation.
+            Enter belt speed and the machine&apos;s incline percentage, then select Walking or
+            Running. The calculator expresses grade as a decimal and applies it to the selected
+            ACSM equation.
           </p>
         </section>
         <section>
