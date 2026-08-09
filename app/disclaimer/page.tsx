@@ -34,9 +34,9 @@ export default function DisclaimerPage() {
       <p>
         The calculator does not infer your gait from belt speed. You select Walking or Running,
         and that explicit choice controls the equation. The walking equation is intended for
-        speeds up to 6 km/h (3.73 mph); the running equation is intended for speeds at or above
-        8 km/h (4.97 mph). A result outside the selected equation&apos;s intended range shows a
-        scope warning rather than silently switching formulas.
+        speeds up to 6 km/h (approximately 3.73 mph); the running equation is intended for speeds
+        at or above 8 km/h (approximately 4.97 mph). A result outside the selected equation&apos;s
+        intended range shows a scope warning rather than silently switching formulas.
       </p>
       <p>
         The displayed ±10% calorie band is illustrative, not a statistical confidence interval.

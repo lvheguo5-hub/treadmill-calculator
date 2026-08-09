@@ -164,6 +164,8 @@ test("public formula copy follows explicit activity selection without a speed sw
   assert.match(publicCopy, /select(?:ion)? Walking or Running|select Walking or Running/i);
   assert.match(publicCopy, /walking equation.*up to 6 km\/h/is);
   assert.match(publicCopy, /running equation.*at or above\s+8 km\/h/is);
+  assert.match(publicCopy, /6 km\/h \(approximately 3\.73 mph\)/i);
+  assert.match(publicCopy, /8 km\/h \(approximately 4\.97 mph\)/i);
   assert.doesNotMatch(publicCopy, /walking equation (?:is used )?below 8 km\/h/i);
 });
 

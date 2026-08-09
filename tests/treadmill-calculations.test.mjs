@@ -208,6 +208,29 @@ test("activity equation range guidance is a warning, not an error", () => {
   assert.deepEqual(runningWithinRange.warnings, []);
 });
 
+test("rounded imperial labels remain approximate to exact metric thresholds", () => {
+  const calculateAt = (speed, activityType) =>
+    calculateTreadmillMetrics({
+      speed,
+      speedUnit: "mph",
+      inclinePercent: 0,
+      weight: 154,
+      weightUnit: "lb",
+      durationMinutes: 30,
+      activityType,
+    });
+
+  const walkingExactThreshold = calculateAt(6 / 1.609344, "walking");
+  const walkingRoundedLabel = calculateAt(3.73, "walking");
+  const runningExactThreshold = calculateAt(8 / 1.609344, "running");
+  const runningRoundedLabel = calculateAt(4.97, "running");
+
+  assert.deepEqual(walkingExactThreshold.warnings, []);
+  assert.match(walkingRoundedLabel.warnings[0], /approximately 3\.73 mph/i);
+  assert.deepEqual(runningExactThreshold.warnings, []);
+  assert.match(runningRoundedLabel.warnings[0], /approximately 4\.97 mph/i);
+});
+
 test("activity type is required and validated", () => {
   const baseInput = {
     speed: 8,
