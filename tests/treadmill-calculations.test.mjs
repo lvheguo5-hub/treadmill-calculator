@@ -6,6 +6,7 @@ import {
   paceFromSpeed,
   parsePaceMinutes,
   speedFromPace,
+  TREADMILL_LIMITS,
 } from "../lib/treadmill-calculations.mjs";
 
 test("10 km/h converts to a 6:00 min/km pace", () => {
@@ -25,6 +26,13 @@ test("6 mph converts to about a 10:00 min/mile pace", () => {
 test("pace inputs convert back to speed in both unit systems", () => {
   assert.equal(speedFromPace(6, "min-km").kilometersPerHour, 10);
   assert.equal(speedFromPace(10, "min-mile").milesPerHour, 6);
+});
+
+test("the advertised 0.06 mph pace boundary converts back to speed", () => {
+  const speed = speedFromPace("1000:00", "min-mile");
+
+  assert.equal(speed.milesPerHour, 0.06);
+  assert.ok(Number.isFinite(speed.kilometersPerHour));
 });
 
 test("M:SS pace inputs convert to speed in either unit system", () => {
@@ -249,26 +257,62 @@ for (const [label, overrides, message] of [
   });
 }
 
-test("supported boundary values always return finite results", () => {
-  const result = calculateTreadmillMetrics({
-    speed: 0.1,
-    speedUnit: "kmh",
-    inclinePercent: 30,
-    weight: 500,
-    weightUnit: "kg",
-    durationMinutes: 1440,
-    activityType: "walking",
-  });
+test("supported boundary values in both unit systems always return finite results", () => {
+  const scenarios = [
+    {
+      speed: 0.1,
+      speedUnit: "kmh",
+      inclinePercent: 0,
+      weight: 20,
+      weightUnit: "kg",
+      durationMinutes: 0.1,
+    },
+    {
+      speed: 40,
+      speedUnit: "kmh",
+      inclinePercent: 30,
+      weight: 500,
+      weightUnit: "kg",
+      durationMinutes: 1440,
+    },
+    {
+      speed: 0.06,
+      speedUnit: "mph",
+      inclinePercent: 0,
+      weight: 44,
+      weightUnit: "lb",
+      durationMinutes: 0.1,
+    },
+    {
+      speed: 24.85,
+      speedUnit: "mph",
+      inclinePercent: 30,
+      weight: 1102,
+      weightUnit: "lb",
+      durationMinutes: 1440,
+    },
+  ];
 
-  for (const value of [
-    ...Object.values(result.speed),
-    ...Object.values(result.distance),
-    ...Object.values(result.oxygen),
-    ...Object.values(result.calories),
-    ...Object.values(result.raw),
-  ]) {
-    assert.ok(Number.isFinite(value), `expected a finite result, received ${value}`);
+  for (const input of scenarios) {
+    const result = calculateTreadmillMetrics({
+      ...input,
+      activityType: "walking",
+    });
+
+    for (const value of [
+      ...Object.values(result.speed),
+      ...Object.values(result.distance),
+      ...Object.values(result.oxygen),
+      ...Object.values(result.calories),
+      ...Object.values(result.raw),
+    ]) {
+      assert.ok(Number.isFinite(value), `expected a finite result, received ${value}`);
+    }
+    assert.doesNotMatch(result.pace.perKilometer, /Infinity|NaN/);
+    assert.doesNotMatch(result.pace.perMile, /Infinity|NaN/);
   }
-  assert.doesNotMatch(result.pace.perKilometer, /Infinity|NaN/);
-  assert.doesNotMatch(result.pace.perMile, /Infinity|NaN/);
+});
+
+test("operational limits publish the incline range", () => {
+  assert.deepEqual(TREADMILL_LIMITS.inclinePercent, { min: 0, max: 30 });
 });

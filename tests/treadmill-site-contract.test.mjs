@@ -64,6 +64,8 @@ test("the calculator exposes accessible inputs, controls, results, and validatio
   assert.match(component, /type="number"/);
   assert.match(component, /calculateTreadmillMetrics/);
   assert.match(component, /speedFromPace/);
+  assert.match(component, /TREADMILL_LIMITS\.inclinePercent\.min/);
+  assert.match(component, /TREADMILL_LIMITS\.inclinePercent\.max/);
   assert.match(component, /onSubmit/);
 });
 

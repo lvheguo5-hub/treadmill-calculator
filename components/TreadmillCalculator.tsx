@@ -40,6 +40,10 @@ function compactNumber(value: number): string {
   return Number(value.toFixed(2)).toString();
 }
 
+function clampToLimits(value: number, limits: Readonly<{ min: number; max: number }>) {
+  return Math.min(limits.max, Math.max(limits.min, value));
+}
+
 export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode }) {
   const [inputKind, setInputKind] = useState<InputKind>("speed");
   const [unitSystem, setUnitSystem] = useState<UnitSystem>("metric");
@@ -109,41 +113,72 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
   function switchUnitSystem(nextSystem: UnitSystem) {
     if (nextSystem === unitSystem) return;
 
-    if (movement.trim() !== "") {
-      try {
+    try {
+      let nextMovement = movement;
+      let nextWeight = weight;
+
+      if (movement.trim() !== "") {
         if (inputKind === "speed") {
           const movementValue = Number(movement);
+          const sourceSpeedUnit = unitSystem === "metric" ? "kmh" : "mph";
+          const targetSpeedUnit = nextSystem === "metric" ? "kmh" : "mph";
+          paceFromSpeed(movementValue, sourceSpeedUnit);
           const convertedMovement =
             nextSystem === "imperial"
               ? movementValue / KILOMETERS_PER_MILE
               : movementValue * KILOMETERS_PER_MILE;
-          setMovement(compactNumber(convertedMovement));
+          nextMovement = compactNumber(
+            clampToLimits(convertedMovement, TREADMILL_LIMITS.speed[targetSpeedUnit]),
+          );
         } else {
           const speed = speedFromPace(
             movement,
             unitSystem === "metric" ? "min-km" : "min-mile",
           );
-          const pace = paceFromSpeed(speed.raw.kilometersPerHour, "kmh");
-          setMovement(nextSystem === "imperial" ? pace.perMile : pace.perKilometer);
+          const targetSpeedUnit = nextSystem === "metric" ? "kmh" : "mph";
+          const targetSpeed =
+            nextSystem === "metric"
+              ? speed.raw.kilometersPerHour
+              : speed.raw.milesPerHour;
+          const pace = paceFromSpeed(
+            clampToLimits(targetSpeed, TREADMILL_LIMITS.speed[targetSpeedUnit]),
+            targetSpeedUnit,
+          );
+          nextMovement = nextSystem === "imperial" ? pace.perMile : pace.perKilometer;
         }
-      } catch {
-        // Keep the user's current value so they can correct it after switching.
       }
-    }
 
-    const weightValue = Number(weight);
-    if (Number.isFinite(weightValue) && weightValue > 0) {
-      setWeight(
-        compactNumber(
+      if (weight.trim() !== "") {
+        const sourceWeightUnit = unitSystem === "metric" ? "kg" : "lb";
+        const targetWeightUnit = nextSystem === "metric" ? "kg" : "lb";
+        const sourceLimits = TREADMILL_LIMITS.weight[sourceWeightUnit];
+        const weightValue = Number(weight);
+        if (!Number.isFinite(weightValue)) {
+          throw new RangeError("Weight must be a number.");
+        }
+        if (weightValue < sourceLimits.min || weightValue > sourceLimits.max) {
+          throw new RangeError(
+            `Weight must be between ${sourceLimits.min} and ${sourceLimits.max} ${sourceWeightUnit}.`,
+          );
+        }
+
+        const convertedWeight =
           nextSystem === "imperial"
             ? weightValue / KILOGRAMS_PER_POUND
-            : weightValue * KILOGRAMS_PER_POUND,
-        ),
-      );
-    }
+            : weightValue * KILOGRAMS_PER_POUND;
+        nextWeight = compactNumber(
+          clampToLimits(convertedWeight, TREADMILL_LIMITS.weight[targetWeightUnit]),
+        );
+      }
 
-    setUnitSystem(nextSystem);
-    clearOutput();
+      setMovement(nextMovement);
+      setWeight(nextWeight);
+      setUnitSystem(nextSystem);
+      clearOutput();
+    } catch (caught) {
+      setResult(null);
+      setError(caught instanceof Error ? caught.message : "Check your entries and try again.");
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -158,15 +193,17 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
 
     try {
       let normalizedSpeed = Number(movement);
-      let speedUnit: "kmh" | "mph" = unitSystem === "metric" ? "kmh" : "mph";
+      const speedUnit: "kmh" | "mph" = unitSystem === "metric" ? "kmh" : "mph";
 
       if (inputKind === "pace") {
         const converted = speedFromPace(
           movement,
           unitSystem === "metric" ? "min-km" : "min-mile",
         );
-        normalizedSpeed = converted.raw.kilometersPerHour;
-        speedUnit = "kmh";
+        normalizedSpeed =
+          unitSystem === "metric"
+            ? converted.raw.kilometersPerHour
+            : converted.raw.milesPerHour;
       }
 
       setResult(
@@ -282,8 +319,8 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
             id={`incline-${mode}`}
             type="number"
             inputMode="decimal"
-            min="0"
-            max="30"
+            min={TREADMILL_LIMITS.inclinePercent.min}
+            max={TREADMILL_LIMITS.inclinePercent.max}
             step="0.1"
             value={incline}
             onChange={(event) => {

@@ -12,6 +12,7 @@ export const TREADMILL_LIMITS: Readonly<{
     kg: Readonly<{ min: number; max: number }>;
     lb: Readonly<{ min: number; max: number }>;
   }>;
+  inclinePercent: Readonly<{ min: number; max: number }>;
   durationMinutes: Readonly<{ min: number; max: number }>;
 }>;
 
