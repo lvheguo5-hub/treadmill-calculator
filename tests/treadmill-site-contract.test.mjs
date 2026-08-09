@@ -192,3 +192,19 @@ test("product-owned brand sources and analytics-pending decision are recorded", 
   assert.doesNotMatch([checklist, readme, env].join("\n"), /Example SEO Site|https:\/\/example\.com|REPLACE_BEFORE_LAUNCH/);
   assert.doesNotMatch(env, /G-[A-Z0-9]{6,}/);
 });
+
+test("records the exact verified public noindex preview deployment", async () => {
+  const checklist = await read("docs/launch-checklist.md");
+
+  for (const receipt of [
+    "Launch status: public noindex preview verified",
+    "prj_1MmaeIYGzF0iSNDSIRtOnwQxp80U",
+    "735bd796d3950a7c862626401363f8e6942241a2",
+    "dpl_2MbuaCAdz16AoxHN1yDu7hzmXaM4",
+    "https://treadmill-calculator-free-5q1fd7y91-lvheguo5-3483s-projects.vercel.app",
+    "https://treadmill-calculator-free.vercel.app",
+    "public preview is intentionally noindex",
+  ]) {
+    assert.ok(checklist.includes(receipt), `missing public deployment receipt: ${receipt}`);
+  }
+});
