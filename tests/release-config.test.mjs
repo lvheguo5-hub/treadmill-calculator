@@ -42,3 +42,19 @@ test("indexing requires an explicit custom HTTPS canonical", () => {
     "https://treadmilllab.com",
   );
 });
+
+test("indexing rejects Vercel preview hostnames with a trailing dot", () => {
+  for (const siteUrl of [
+    "https://vercel.app.",
+    "https://treadmill-calculator-free.vercel.app.",
+  ]) {
+    assert.throws(
+      () =>
+        resolveSiteUrl({
+          NEXT_PUBLIC_INDEX_SITE: "true",
+          NEXT_PUBLIC_SITE_URL: siteUrl,
+        }),
+      /custom domain/i,
+    );
+  }
+});

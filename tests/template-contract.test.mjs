@@ -39,17 +39,39 @@ test("pins the current supported Next.js 16 release and flat ESLint config", asy
 });
 
 test("release verification uses only the official registry and includes the dependency audit", async () => {
-  const [packageJson, lockfile] = await Promise.all([
+  const [packageJson, lockfileSource] = await Promise.all([
     read("package.json").then(JSON.parse),
     read("package-lock.json"),
   ]);
+  const lockfile = JSON.parse(lockfileSource);
 
   assert.equal(
     packageJson.scripts["verify:deps"],
     "npm audit --omit=dev --registry=https://registry.npmjs.org",
   );
   assert.equal(packageJson.scripts["verify:release"], "npm run verify && npm run verify:deps");
-  assert.doesNotMatch(lockfile, /registry\.npmmirror\.com/);
+  assert.equal(lockfile.name, packageJson.name);
+  assert.equal(lockfile.version, packageJson.version);
+  assert.equal(lockfile.lockfileVersion, 3);
+  assert.equal(lockfile.packages[""].name, packageJson.name);
+  assert.equal(lockfile.packages[""].version, packageJson.version);
+
+  for (const [packagePath, metadata] of Object.entries(lockfile.packages)) {
+    if (packagePath === "") continue;
+
+    assert.match(
+      packagePath,
+      /^node_modules\//,
+      `lock package path must be project-relative: ${packagePath}`,
+    );
+    if (metadata.resolved) {
+      assert.match(
+        metadata.resolved,
+        /^https:\/\/registry\.npmjs\.org\//,
+        `lock dependency must use the official registry: ${metadata.resolved}`,
+      );
+    }
+  }
 });
 
 test("small brand-green text meets WCAG AA contrast on both light surfaces", async () => {
