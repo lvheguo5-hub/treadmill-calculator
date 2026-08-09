@@ -77,7 +77,11 @@ for (const location of locations) {
 
   if (!/<h1[^>]*>/.test(html)) failures.push(`Missing H1: ${location}`);
   if (!canonical) failures.push(`Missing canonical: ${location}`);
-  else if (canonicals.has(canonical)) failures.push(`Duplicate canonical: ${canonical}`);
+  else if (canonical !== location) {
+    failures.push(
+      `Canonical must match sitemap URL for ${location}: found ${canonical}`,
+    );
+  } else if (canonicals.has(canonical)) failures.push(`Duplicate canonical: ${canonical}`);
   else canonicals.add(canonical);
 
   if (!html.includes('property="og:title"')) failures.push(`Missing Open Graph title: ${location}`);
