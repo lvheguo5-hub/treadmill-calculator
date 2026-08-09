@@ -10,6 +10,7 @@
   --lime: #cbf45d;
   --lime-dark: #587500;
   --orange: #ff8d5c;
+  --focus: #d05d2a;
   --error: #a92d2d;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
@@ -46,7 +47,7 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid var(--orange);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
