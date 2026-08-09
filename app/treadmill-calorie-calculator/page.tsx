@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { TreadmillCalculator } from "@/components/TreadmillCalculator";
+
+export const metadata: Metadata = {
+  title: "Treadmill Calorie Calculator",
+  description:
+    "Estimate treadmill calories from weight, speed, incline, and workout duration with a transparent ACSM-based formula.",
+  alternates: { canonical: "/treadmill-calorie-calculator" },
+};
+
+export default function TreadmillCalorieCalculatorPage() {
+  return (
+    <div className="shell page-content">
+      <section className="hero hero--tool">
+        <p className="eyebrow">Weight + workload + time</p>
+        <h1>Treadmill Calorie Calculator</h1>
+        <p className="hero__lede">
+          Estimate energy use for one treadmill session. Adjust grade to compare like-for-like
+          sessions instead of relying on a generic calories-per-hour table.
+        </p>
+      </section>
+
+      <TreadmillCalculator mode="calories" />
+
+      <article className="guide-grid">
+        <section>
+          <h2>How it works</h2>
+          <p>
+            Enter body weight, belt speed or pace, incline, and active minutes. The calculator
+            estimates oxygen demand first, then converts that estimate into kilocalories.
+          </p>
+        </section>
+        <section>
+          <h2>Formula</h2>
+          <p>
+            Calories = VO₂ (ml/kg/min) × weight (kg) ÷ 1,000 × 5 × minutes. The walking
+            equation is used below 8 km/h; the running equation is used at 8 km/h and above.
+          </p>
+        </section>
+        <section>
+          <h2>Example</h2>
+          <p>
+            A 70 kg person at 10 km/h for 30 minutes covers 5 km. Adding incline raises the
+            equation&apos;s oxygen and calorie estimate while distance stays the same.
+          </p>
+        </section>
+        <section>
+          <h2>FAQ</h2>
+          <h3>Why is this different from the treadmill display?</h3>
+          <p>
+            Machines may use different assumptions or sensor inputs. Treat both as estimates,
+            especially if the machine does not know your current weight.
+          </p>
+        </section>
+      </article>
+
+      <section className="content-section">
+        <h2>Other treadmill tools</h2>
+        <nav className="inline-links" aria-label="Other treadmill tools">
+          <Link href="/treadmill-calorie-calculator">Calorie calculator</Link>
+          <Link href="/treadmill-pace-calculator">Pace calculator</Link>
+          <Link href="/treadmill-incline-calculator">Incline calculator</Link>
+        </nav>
+      </section>
+    </div>
+  );
+}
+

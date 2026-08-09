@@ -1,12 +1,24 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { TreadmillCalculator } from "@/components/TreadmillCalculator";
 import { siteConfig } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Treadmill Calculator: Pace, Distance, Incline & Calories",
+  description:
+    "Calculate treadmill pace, distance, incline effort, and estimated calories in metric or imperial units.",
+  alternates: { canonical: "/" },
+};
 
 export default function HomePage() {
   const structuredData = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: siteConfig.name,
+    "@type": "WebApplication",
+    name: "Treadmill Calculator",
     url: siteConfig.url,
-    description: siteConfig.description,
+    applicationCategory: "HealthApplication",
+    operatingSystem: "Any",
+    description: metadata.description,
   };
 
   return (
@@ -15,15 +27,60 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <section className="hero">
-        <p className="eyebrow">Fast · Useful · No login</p>
-        <h1>{siteConfig.name}</h1>
-        <p>{siteConfig.description}</p>
-        <a href="#start">Start now</a>
+      <section className="hero hero--home">
+        <div>
+          <p className="eyebrow">Treadmill numbers, made useful</p>
+          <h1>Treadmill Calculator</h1>
+          <p className="hero__lede">
+            Turn speed or pace, incline, weight, and time into a clear session estimate.
+            No account, no upload, and no training prescription.
+          </p>
+          <a className="button button--primary" href="#calculator-all">
+            Calculate a session
+          </a>
+        </div>
+        <div className="hero__stats" aria-label="Calculator outputs">
+          <span>Pace</span>
+          <span>Distance</span>
+          <span>Calories</span>
+          <span>Incline effort</span>
+        </div>
       </section>
-      <section id="start" className="panel">
-        <h2>One clear core experience</h2>
-        <p>Replace this panel with the site&apos;s primary tool or game.</p>
+
+      <TreadmillCalculator mode="all" />
+
+      <section className="content-section">
+        <p className="eyebrow">Pick one job</p>
+        <h2>Focused treadmill tools</h2>
+        <div className="tool-card-grid">
+          <Link className="tool-card" href="/treadmill-calorie-calculator">
+            <span>Energy estimate</span>
+            <strong>Treadmill Calorie Calculator</strong>
+            <small>Use weight, speed, incline, and time.</small>
+          </Link>
+          <Link className="tool-card" href="/treadmill-pace-calculator">
+            <span>Speed conversion</span>
+            <strong>Treadmill Pace Calculator</strong>
+            <small>Convert mph, km/h, min/mile, and min/km.</small>
+          </Link>
+          <Link className="tool-card" href="/treadmill-incline-calculator">
+            <span>Grade comparison</span>
+            <strong>Treadmill Incline Calculator</strong>
+            <small>See how grade changes the equation result.</small>
+          </Link>
+        </div>
+      </section>
+
+      <section className="content-section content-section--split">
+        <div>
+          <p className="eyebrow">Transparent method</p>
+          <h2>What this calculator does</h2>
+        </div>
+        <p>
+          It converts units exactly, derives distance from speed and time, and applies the
+          ACSM walking or running metabolic equation. Results are estimates for comparison,
+          not readings from your treadmill or body.
+        </p>
       </section>
     </div>
   );
