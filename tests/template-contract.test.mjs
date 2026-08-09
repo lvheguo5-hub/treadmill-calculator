@@ -1,0 +1,229 @@
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+
+const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+const run = promisify(execFile);
+const brandGenerator = fileURLToPath(
+  new URL("../scripts/generate-brand-assets.mjs", import.meta.url),
+);
+
+test("exports static HTML with crawl controls", async () => {
+  const [config, robots, sitemap] = await Promise.all([
+    read("next.config.mjs"),
+    read("app/robots.ts"),
+    read("app/sitemap.ts"),
+  ]);
+
+  assert.match(config, /output:\s*["']export["']/);
+  assert.match(robots, /sitemap\.xml/);
+  assert.match(sitemap, /route\.href === "\/" \? 1 : 0\.4/);
+});
+
+test("does not contain an existing product brand", async () => {
+  const files = await Promise.all([
+    read("app/page.tsx"),
+    read("app/layout.tsx"),
+    read("lib/site.ts"),
+  ]);
+  const source = files.join("\n");
+
+  assert.doesNotMatch(source, /Free Couple Games/i);
+  assert.doesNotMatch(source, /freecouplegames\.com/i);
+  assert.doesNotMatch(source, /BriefCite/i);
+});
+
+test("provides a guarded GA4 hook without a baked-in product ID", async () => {
+  const [layout, analytics, env] = await Promise.all([
+    read("app/layout.tsx"),
+    read("components/GoogleAnalytics.tsx"),
+    read(".env.example"),
+  ]);
+
+  assert.match(layout, /GoogleAnalytics/);
+  assert.match(layout, /NEXT_PUBLIC_GA_MEASUREMENT_ID/);
+  assert.ok(
+    analytics.includes("const measurementIdPattern = /^G-[A-Z0-9]+$/;"),
+  );
+  assert.ok(analytics.includes("allow_google_signals: false"));
+  assert.ok(
+    analytics.includes("allow_ad_personalization_signals: false"),
+  );
+  assert.ok(analytics.includes("_internal=1"));
+  assert.ok(analytics.includes("traffic_type: 'internal'"));
+  assert.ok(
+    analytics.indexOf("gtag('set'") < analytics.indexOf("gtag('config'"),
+  );
+  assert.doesNotMatch(analytics, /(fcg_internal_traffic|prk_internal)/);
+  assert.match(env, /NEXT_PUBLIC_GA_MEASUREMENT_ID=/);
+  const source = [layout, analytics, env].join("");
+  assert.doesNotMatch(
+    source,
+    /G-(18QX9022FY|DZ2P1TDW9S)/,
+  );
+});
+
+test("provides deterministic brand generation and launch evidence hooks", async () => {
+  const [generator, checklist, layout, manifest, readme, packageJson] =
+    await Promise.all([
+      read("scripts/generate-brand-assets.mjs"),
+      read("docs/launch-checklist.md"),
+      read("app/layout.tsx"),
+      read("app/manifest.ts"),
+      read("README.md"),
+      read("package.json").then(JSON.parse),
+    ]);
+
+  for (const asset of [
+    "favicon-16x16.png",
+    "favicon-32x32.png",
+    "apple-touch-icon.png",
+    "android-chrome-192x192.png",
+    "android-chrome-512x512.png",
+    "favicon.ico",
+    "og-image.png",
+  ]) {
+    assert.ok(generator.includes(asset));
+  }
+
+  assert.equal(
+    packageJson.scripts["generate:brand"],
+    "node scripts/generate-brand-assets.mjs",
+  );
+  assert.equal(
+    packageJson.scripts["generate:favicons"],
+    "npm run generate:brand",
+  );
+  assert.ok(packageJson.devDependencies.sharp);
+
+  for (const evidence of [
+    "Deployed source commit",
+    "Deployment ID",
+    "Brand assets",
+    "analytics-pending",
+    "Realtime/DebugView",
+    "DNS and mail",
+    "Google Search Console",
+    "Internal-traffic marker",
+    "business-event allowlist",
+  ]) {
+    assert.match(checklist, new RegExp(evidence));
+  }
+
+  assert.ok(readme.includes("public/favicon-source.svg"));
+  assert.ok(readme.includes("public/og-image-source.svg"));
+  assert.ok(layout.includes('manifest: "/manifest.webmanifest"'));
+  assert.ok(layout.includes('url: "/og-image.png"'));
+  assert.ok(layout.includes('card: "summary_large_image"'));
+  assert.ok(manifest.includes("android-chrome-192x192.png"));
+  assert.ok(manifest.includes("android-chrome-512x512.png"));
+  assert.match(readme, /Privacy Policy/);
+  assert.ok(readme.includes("Realtime/DebugView"));
+});
+
+test("generates every required brand asset from product SVG sources", async (t) => {
+  const taskDirectory = await mkdtemp(join(tmpdir(), "static-seo-brand-"));
+  t.after(() => rm(taskDirectory, { recursive: true, force: true }));
+
+  const publicDirectory = join(taskDirectory, "public");
+  await mkdir(publicDirectory);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#0f172a"/><circle cx="600" cy="315" r="180" fill="#38bdf8"/></svg>`;
+  await Promise.all([
+    writeFile(join(publicDirectory, "favicon-source.svg"), svg),
+    writeFile(join(publicDirectory, "og-image-source.svg"), svg),
+  ]);
+
+  await run(process.execPath, [brandGenerator], { cwd: taskDirectory });
+
+  for (const asset of [
+    "favicon-16x16.png",
+    "favicon-32x32.png",
+    "apple-touch-icon.png",
+    "android-chrome-192x192.png",
+    "android-chrome-512x512.png",
+    "favicon.ico",
+    "og-image.png",
+  ]) {
+    const generated = await stat(join(publicDirectory, asset));
+    assert.ok(generated.size > 0, `${asset} should not be empty`);
+  }
+});
+
+test("provides a shared shell and all required trust pages", async () => {
+  const [
+    layout,
+    sitemap,
+    site,
+    header,
+    footer,
+    about,
+    contact,
+    privacy,
+    terms,
+  ] = await Promise.all([
+    read("app/layout.tsx"),
+    read("app/sitemap.ts"),
+    read("lib/site.ts"),
+    read("components/SiteHeader.tsx"),
+    read("components/SiteFooter.tsx"),
+    read("app/about/page.tsx"),
+    read("app/contact/page.tsx"),
+    read("app/privacy/page.tsx"),
+    read("app/terms/page.tsx"),
+  ]);
+
+  assert.match(layout, /<SiteHeader \/>/);
+  assert.match(layout, /<SiteFooter \/>/);
+  assert.match(site, /productRoutes/);
+  assert.match(site, /trustRoutes/);
+  assert.match(site, /REPLACE_BEFORE_LAUNCH/);
+  assert.match(sitemap, /productRoutes/);
+  assert.match(sitemap, /trustRoutes/);
+  for (const route of ["about", "contact", "privacy", "terms"]) {
+    assert.ok(site.includes(`/${route}`));
+  }
+  assert.match(header, /productRoutes/);
+  assert.match(footer, /trustRoutes/);
+  assert.match(about, /<h1>About/);
+  assert.match(contact, /contactEmail/);
+  assert.match(privacy, /REPLACE_BEFORE_LAUNCH/);
+  assert.match(terms, /REPLACE_BEFORE_LAUNCH/);
+});
+
+test("provides one-command verification with a release placeholder gate", async () => {
+  const [packageJson, verifier, readme] = await Promise.all([
+    read("package.json").then(JSON.parse),
+    read("scripts/verify-static-output.mjs"),
+    read("README.md"),
+  ]);
+
+  assert.equal(
+    packageJson.scripts["verify:static"],
+    "node scripts/verify-static-output.mjs",
+  );
+  assert.equal(
+    packageJson.scripts.verify,
+    "npm run typecheck && npm run lint && npm test && npm run build && npm run verify:static",
+  );
+  for (const required of [
+    "sitemap.xml",
+    "robots.txt",
+    "REPLACE_BEFORE_LAUNCH",
+    "X-Content-Type-Options",
+  ]) {
+    assert.ok(verifier.includes(required));
+  }
+  assert.match(readme, /intentionally fails/);
+});
