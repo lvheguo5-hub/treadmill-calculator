@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   calculateTreadmillMetrics,
   paceFromSpeed,
+  parsePaceMinutes,
   speedFromPace,
 } from "../lib/treadmill-calculations.mjs";
 
@@ -26,6 +27,35 @@ test("pace inputs convert back to speed in both unit systems", () => {
   assert.equal(speedFromPace(10, "min-mile").milesPerHour, 6);
 });
 
+test("M:SS pace inputs convert to speed in either unit system", () => {
+  assert.equal(parsePaceMinutes("6:30"), 6.5);
+  assert.equal(speedFromPace("6:30", "min-km").kilometersPerHour, 9.230769);
+  assert.equal(speedFromPace("10:00", "min-mile").milesPerHour, 6);
+});
+
+test("decimal pace remains supported as a clearly separate format", () => {
+  assert.equal(parsePaceMinutes("6.5"), 6.5);
+  assert.equal(
+    speedFromPace("6.5", "min-km").kilometersPerHour,
+    speedFromPace("6:30", "min-km").kilometersPerHour,
+  );
+});
+
+for (const [pace, message] of [
+  ["6:60", /seconds must be between 00 and 59/i],
+  ["6:5", /M:SS/],
+  ["six thirty", /M:SS/],
+  ["", /M:SS/],
+]) {
+  test(`invalid pace ${JSON.stringify(pace)} is rejected`, () => {
+    assert.throws(() => speedFromPace(pace, "min-km"), message);
+  });
+}
+
+test("unsupported pace units are rejected after parsing", () => {
+  assert.throws(() => speedFromPace("6:30", "minutes"), /min-km or min-mile/);
+});
+
 test("30 minutes at 10 km/h covers 5 kilometers", () => {
   const result = calculateTreadmillMetrics({
     speed: 10,
@@ -34,6 +64,7 @@ test("30 minutes at 10 km/h covers 5 kilometers", () => {
     weight: 70,
     weightUnit: "kg",
     durationMinutes: 30,
+    activityType: "running",
   });
 
   assert.equal(result.distance.kilometers, 5);
@@ -48,6 +79,7 @@ test("equivalent metric and imperial weights produce equivalent calories", () =>
     weight: 70,
     weightUnit: "kg",
     durationMinutes: 30,
+    activityType: "running",
   });
   const imperial = calculateTreadmillMetrics({
     speed: 6,
@@ -56,10 +88,101 @@ test("equivalent metric and imperial weights produce equivalent calories", () =>
     weight: 154.3235835,
     weightUnit: "lb",
     durationMinutes: 30,
+    activityType: "running",
   });
 
   assert.ok(Math.abs(metric.raw.calories - imperial.raw.calories) < 0.000001);
   assert.equal(metric.calories.estimate, imperial.calories.estimate);
+});
+
+for (const activityType of ["walking", "running"]) {
+  test(`${activityType} calculation stays on its selected equation across boundary speeds`, () => {
+    const results = [5.9, 6, 7.99, 8, 8.01].map((speed) =>
+      calculateTreadmillMetrics({
+        speed,
+        speedUnit: "kmh",
+        inclinePercent: 0,
+        weight: 70,
+        weightUnit: "kg",
+        durationMinutes: 30,
+        activityType,
+      }),
+    );
+
+    for (const result of results) {
+      assert.equal(result.equation, activityType);
+    }
+
+    for (let index = 1; index < results.length; index += 1) {
+      assert.ok(results[index].raw.vo2MlKgMinute > results[index - 1].raw.vo2MlKgMinute);
+    }
+
+    assert.ok(
+      Math.abs(results[3].raw.vo2MlKgMinute - results[2].raw.vo2MlKgMinute) < 0.1,
+      "the selected formula must not jump at 8 km/h",
+    );
+  });
+}
+
+test("activity equation range guidance is a warning, not an error", () => {
+  const walkingWithinRange = calculateTreadmillMetrics({
+    speed: 6,
+    speedUnit: "kmh",
+    inclinePercent: 0,
+    weight: 70,
+    weightUnit: "kg",
+    durationMinutes: 30,
+    activityType: "walking",
+  });
+  const walkingOutsideRange = calculateTreadmillMetrics({
+    speed: 6.01,
+    speedUnit: "kmh",
+    inclinePercent: 0,
+    weight: 70,
+    weightUnit: "kg",
+    durationMinutes: 30,
+    activityType: "walking",
+  });
+  const runningOutsideRange = calculateTreadmillMetrics({
+    speed: 7.99,
+    speedUnit: "kmh",
+    inclinePercent: 0,
+    weight: 70,
+    weightUnit: "kg",
+    durationMinutes: 30,
+    activityType: "running",
+  });
+  const runningWithinRange = calculateTreadmillMetrics({
+    speed: 8,
+    speedUnit: "kmh",
+    inclinePercent: 0,
+    weight: 70,
+    weightUnit: "kg",
+    durationMinutes: 30,
+    activityType: "running",
+  });
+
+  assert.deepEqual(walkingWithinRange.warnings, []);
+  assert.match(walkingOutsideRange.warnings[0], /walking equation.*up to 6 km\/h/i);
+  assert.match(runningOutsideRange.warnings[0], /running equation.*at or above 8 km\/h/i);
+  assert.deepEqual(runningWithinRange.warnings, []);
+});
+
+test("activity type is required and validated", () => {
+  const baseInput = {
+    speed: 8,
+    speedUnit: "kmh",
+    inclinePercent: 1,
+    weight: 70,
+    weightUnit: "kg",
+    durationMinutes: 30,
+  };
+
+  assert.throws(() => calculateTreadmillMetrics(baseInput), /Activity type must be walking or running/);
+  assert.throws(
+    () => calculateTreadmillMetrics({ ...baseInput, activityType: "jogging" }),
+    /Activity type must be walking or running/,
+  );
 });
 
 for (const [label, overrides, message] of [
@@ -83,10 +206,10 @@ for (const [label, overrides, message] of [
           weight: 70,
           weightUnit: "kg",
           durationMinutes: 30,
+          activityType: "running",
           ...overrides,
         }),
       message,
     );
   });
 }
-

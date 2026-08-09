@@ -1,6 +1,7 @@
 export type SpeedUnit = "kmh" | "mph";
 export type PaceUnit = "min-km" | "min-mile";
 export type WeightUnit = "kg" | "lb";
+export type ActivityType = "walking" | "running";
 
 export interface TreadmillInput {
   speed: number;
@@ -9,6 +10,7 @@ export interface TreadmillInput {
   weight: number;
   weightUnit?: WeightUnit;
   durationMinutes: number;
+  activityType: ActivityType;
 }
 
 export interface PaceResult {
@@ -37,7 +39,8 @@ export interface TreadmillMetrics {
   distance: { kilometers: number; miles: number };
   oxygen: { vo2MlKgMinute: number };
   calories: { estimate: number; low: number; high: number };
-  equation: "walking" | "running";
+  equation: ActivityType;
+  warnings: string[];
   raw: {
     speedKilometersPerHour: number;
     speedMilesPerHour: number;
@@ -50,5 +53,6 @@ export interface TreadmillMetrics {
 }
 
 export function paceFromSpeed(speed: number, unit?: SpeedUnit): PaceResult;
-export function speedFromPace(paceMinutes: number, unit?: PaceUnit): SpeedResult;
+export function parsePaceMinutes(pace: number | string): number;
+export function speedFromPace(pace: number | string, unit?: PaceUnit): SpeedResult;
 export function calculateTreadmillMetrics(input: TreadmillInput): TreadmillMetrics;
