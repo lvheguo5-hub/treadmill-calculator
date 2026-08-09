@@ -99,7 +99,8 @@ export default function HomePage() {
           <p className="source-list">
             Method references: the{" "}
             <a href="https://acsm.org/commonly-used-equations-provided-on-exams/" target="_blank" rel="noreferrer">
-              American College of Sports Medicine equation reference
+              American College of Sports Medicine (ACSM), Guidelines for Exercise Testing and
+              Prescription, 12th edition, Appendices C and D
             </a>
             , the{" "}
             <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8" target="_blank" rel="noreferrer">

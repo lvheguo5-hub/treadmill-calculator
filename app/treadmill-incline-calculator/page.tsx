@@ -53,7 +53,7 @@ export default function TreadmillInclineCalculatorPage() {
             1.8 coefficients. Speed is meters per minute and grade is incline ÷ 100.
           </p>
           <p className="source-list">
-            Source: <a href="https://acsm.org/commonly-used-equations-provided-on-exams/" target="_blank" rel="noreferrer">American College of Sports Medicine metabolic equation reference</a>.
+            Source: <a href="https://acsm.org/commonly-used-equations-provided-on-exams/" target="_blank" rel="noreferrer">American College of Sports Medicine (ACSM), Guidelines for Exercise Testing and Prescription, 12th edition, Appendices C and D</a>.
           </p>
         </section>
         <section>

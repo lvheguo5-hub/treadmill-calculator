@@ -3,6 +3,18 @@ export type PaceUnit = "min-km" | "min-mile";
 export type WeightUnit = "kg" | "lb";
 export type ActivityType = "walking" | "running";
 
+export const TREADMILL_LIMITS: Readonly<{
+  speed: Readonly<{
+    kmh: Readonly<{ min: number; max: number }>;
+    mph: Readonly<{ min: number; max: number }>;
+  }>;
+  weight: Readonly<{
+    kg: Readonly<{ min: number; max: number }>;
+    lb: Readonly<{ min: number; max: number }>;
+  }>;
+  durationMinutes: Readonly<{ min: number; max: number }>;
+}>;
+
 export interface TreadmillInput {
   speed: number;
   speedUnit?: SpeedUnit;

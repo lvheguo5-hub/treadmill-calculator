@@ -1,15 +1,10 @@
-function normalizeUrl(value: string): string {
-  return value.replace(/\/+$/, "");
-}
+import { resolveSiteUrl } from "@/lib/release-config.mjs";
 
 export const siteConfig = {
   name: "Treadmill Lab",
   description:
     "Free browser-based treadmill calculators for pace, distance, incline effort, and estimated calories.",
-  url: normalizeUrl(
-    process.env.NEXT_PUBLIC_SITE_URL ??
-      "https://treadmill-calculator-free.vercel.app",
-  ),
+  url: resolveSiteUrl(),
   themeColor: "#1c3028",
   backgroundColor: "#f5f6ed",
 };

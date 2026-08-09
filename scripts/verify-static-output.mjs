@@ -1,11 +1,15 @@
 import { readFile, stat } from "node:fs/promises";
+import { resolveSiteUrl } from "../lib/release-config.mjs";
 
 const failures = [];
 const indexSite = process.env.NEXT_PUBLIC_INDEX_SITE === "true";
-const expectedSiteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  "https://treadmill-calculator-free.vercel.app"
-).replace(/\/+$/, "");
+let expectedSiteUrl;
+try {
+  expectedSiteUrl = resolveSiteUrl();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : "Invalid release configuration.");
+  process.exit(1);
+}
 
 async function exists(path) {
   try {

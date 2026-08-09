@@ -5,6 +5,7 @@ import {
   calculateTreadmillMetrics,
   paceFromSpeed,
   speedFromPace,
+  TREADMILL_LIMITS,
   type ActivityType,
   type TreadmillMetrics,
 } from "@/lib/treadmill-calculations.mjs";
@@ -60,6 +61,10 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
         ? "min/km"
         : "min/mile";
   const weightUnit = unitSystem === "metric" ? "kg" : "lb";
+  const speedLimits =
+    unitSystem === "metric" ? TREADMILL_LIMITS.speed.kmh : TREADMILL_LIMITS.speed.mph;
+  const weightLimits =
+    unitSystem === "metric" ? TREADMILL_LIMITS.weight.kg : TREADMILL_LIMITS.weight.lb;
 
   function clearOutput() {
     setError("");
@@ -252,7 +257,8 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
             id={`movement-${mode}`}
             type={inputKind === "pace" ? "text" : "number"}
             inputMode={inputKind === "pace" ? "text" : "decimal"}
-            min={inputKind === "speed" ? "0" : undefined}
+            min={inputKind === "speed" ? speedLimits.min : undefined}
+            max={inputKind === "speed" ? speedLimits.max : undefined}
             step={inputKind === "speed" ? "0.01" : undefined}
             aria-describedby={inputKind === "pace" ? `pace-help-${mode}` : undefined}
             value={movement}
@@ -295,7 +301,8 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
             id={`weight-${mode}`}
             type="number"
             inputMode="decimal"
-            min="0"
+            min={weightLimits.min}
+            max={weightLimits.max}
             step="0.1"
             value={weight}
             onChange={(event) => {
@@ -313,7 +320,8 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
             id={`duration-${mode}`}
             type="number"
             inputMode="decimal"
-            min="0"
+            min={TREADMILL_LIMITS.durationMinutes.min}
+            max={TREADMILL_LIMITS.durationMinutes.max}
             step="1"
             value={duration}
             onChange={(event) => {

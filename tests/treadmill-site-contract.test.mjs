@@ -91,8 +91,9 @@ test("each long-tail page supplies task-specific guidance and cross-links", asyn
 });
 
 test("brand, public routes, and preview indexing are fail-closed", async () => {
-  const [site, sitemap, robots, layout, env, disclaimer, verifier] = await Promise.all([
+  const [site, releaseConfig, sitemap, robots, layout, env, disclaimer, verifier] = await Promise.all([
     read("lib/site.ts"),
+    read("lib/release-config.mjs"),
     read("app/sitemap.ts"),
     read("app/robots.ts"),
     read("app/layout.tsx"),
@@ -102,6 +103,9 @@ test("brand, public routes, and preview indexing are fail-closed", async () => {
   ]);
 
   assert.match(site, /name:\s*"Treadmill Lab"/);
+  assert.match(site, /resolveSiteUrl/);
+  assert.match(releaseConfig, /\.vercel\.app/);
+  assert.match(releaseConfig, /NEXT_PUBLIC_INDEX_SITE/);
   for (const route of [
     "/",
     "/treadmill-calorie-calculator",
@@ -124,6 +128,7 @@ test("brand, public routes, and preview indexing are fail-closed", async () => {
   assert.match(layout, /googleBot:\s*\{/);
   assert.match(verifier, /expectedRobotsText/);
   assert.match(verifier, /expectedGooglebotMeta/);
+  assert.match(verifier, /resolveSiteUrl/);
   assert.match(env, /NEXT_PUBLIC_INDEX_SITE=false/);
   assert.match(disclaimer, /estimates are not medical advice/i);
   assert.match(verifier, /Expected 9 unique sitemap URLs/);

@@ -11,6 +11,8 @@
     "test": "tsx --tsconfig tests/tsconfig.json --test tests/*.test.mjs tests/*.test.tsx",
     "verify:static": "node scripts/verify-static-output.mjs",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build && npm run verify:static",
+    "verify:deps": "npm audit --omit=dev --registry=https://registry.npmjs.org",
+    "verify:release": "npm run verify && npm run verify:deps",
     "generate:brand": "node scripts/generate-brand-assets.mjs",
     "generate:favicons": "npm run generate:brand"
   },

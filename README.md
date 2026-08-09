@@ -15,10 +15,10 @@ npm ci
 npm run dev
 ```
 
-Run the complete release gate with:
+Run the complete release gate, including the production dependency audit, with:
 
 ```bash
-npm run verify
+npm run verify:release
 ```
 
 The gate checks TypeScript, lint, unit and route contracts, static export,
@@ -53,3 +53,11 @@ intended for speeds up to 6 km/h; the running equation is intended for speeds at
 or above 8 km/h. An out-of-range selection produces a scope warning, not an input
 error. Calorie output displays an illustrative ±10% band. These are general
 estimates, not medical advice or individual training guidance.
+
+Supported inputs are 0.1–40 km/h (0.06–24.85 mph), 20–500 kg (44–1,102 lb),
+0–30% incline, and 0.1–1,440 minutes. Values outside those operational bounds
+return a readable error instead of an infinite or otherwise unusable result.
+
+Formula coefficients are documented in *ACSM's Guidelines for Exercise Testing
+and Prescription*, 12th edition, Appendices C and D. The linked ACSM exam
+reference identifies those appendices as the source of the metabolic equations.

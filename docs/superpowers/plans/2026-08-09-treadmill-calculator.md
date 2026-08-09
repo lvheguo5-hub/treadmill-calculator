@@ -31,7 +31,7 @@
 
 - [ ] Write failing tests that import `calculateTreadmillMetrics`, `paceFromSpeed`, `parsePaceMinutes`, and `speedFromPace` and assert: 10 km/h equals 6:00 min/km; `6:30` min/km and `10:00` min/mile parse correctly; decimal pace remains supported; 30 minutes at 10 km/h equals 5 km; imperial and metric weight give equivalent calories; invalid pace, duration, speed, weight, incline, and activity type throw readable errors.
 - [ ] Run `node --test tests/treadmill-calculations.test.mjs` and confirm the module-not-found failure.
-- [ ] Implement conversions with exact `1 mile = 1.609344 km`; calculate distance from speed and time; make explicit Walking/Running selection control the ACSM equation, with walking above 6 km/h and running below 8 km/h returned as scope warnings rather than errors. Cover 5.9/6/7.99/8/8.01 continuity under each selected type. Return rounded display values plus the unrounded values used by callers.
+- [ ] Implement conversions with exact `1 mile = 1.609344 km`; calculate distance from speed and time; make explicit Walking/Running selection control the ACSM equation, with walking above 6 km/h and running below 8 km/h returned as scope warnings rather than errors. Cover 5.9/6/7.99/8/8.01 continuity under each selected type. Enforce finite operational bounds for speed, weight, and duration, then assert finite outputs before formatting. Return rounded display values plus the unrounded values used by callers.
 - [ ] Run the focused test and then `npm test`; confirm green.
 - [ ] Commit with `feat: add verified treadmill calculations`.
 

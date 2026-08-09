@@ -38,6 +38,54 @@ test("pins the current supported Next.js 16 release and flat ESLint config", asy
   await assert.rejects(read(".eslintrc.json"), /ENOENT/);
 });
 
+test("release verification uses only the official registry and includes the dependency audit", async () => {
+  const [packageJson, lockfile] = await Promise.all([
+    read("package.json").then(JSON.parse),
+    read("package-lock.json"),
+  ]);
+
+  assert.equal(
+    packageJson.scripts["verify:deps"],
+    "npm audit --omit=dev --registry=https://registry.npmjs.org",
+  );
+  assert.equal(packageJson.scripts["verify:release"], "npm run verify && npm run verify:deps");
+  assert.doesNotMatch(lockfile, /registry\.npmmirror\.com/);
+});
+
+test("small brand-green text meets WCAG AA contrast on both light surfaces", async () => {
+  const styles = await read("app/globals.css");
+  const foreground = styles.match(/--lime-dark:\s*(#[0-9a-f]{6})/i)?.[1];
+  assert.ok(foreground, "missing --lime-dark color token");
+
+  const luminance = (hex) => {
+    const channels = hex
+      .slice(1)
+      .match(/.{2}/g)
+      .map((value) => Number.parseInt(value, 16) / 255)
+      .map((value) =>
+        value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+      );
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  };
+  const contrast = (left, right) => {
+    const leftLuminance = luminance(left);
+    const rightLuminance = luminance(right);
+    return (
+      (Math.max(leftLuminance, rightLuminance) + 0.05) /
+      (Math.min(leftLuminance, rightLuminance) + 0.05)
+    );
+  };
+
+  assert.ok(
+    contrast(foreground, "#ffffff") >= 4.5,
+    `${foreground} must reach 4.5:1 on white`,
+  );
+  assert.ok(
+    contrast(foreground, "#f5f6ed") >= 4.5,
+    `${foreground} must reach 4.5:1 on paper`,
+  );
+});
+
 test("approved design records the supported framework and crawl contract", async () => {
   const [spec, plan, readme] = await Promise.all([
     read("docs/superpowers/specs/2026-08-09-treadmill-calculator-design.md"),
@@ -133,14 +181,24 @@ test("target-platform headers are declared and parsed by the static gate", async
 });
 
 test("formula guidance and result disclaimer remain readable", async () => {
-  const [disclaimer, styles] = await Promise.all([
+  const [disclaimer, readme, home, calorie, incline, styles] = await Promise.all([
     read("app/disclaimer/page.tsx"),
+    read("README.md"),
+    read("app/page.tsx"),
+    read("app/treadmill-calorie-calculator/page.tsx"),
+    read("app/treadmill-incline-calculator/page.tsx"),
     read("app/globals.css"),
   ]);
 
   assert.match(disclaimer, /select Walking or Running/i);
   assert.match(disclaimer, /walking equation.*up to 6 km\/h/is);
   assert.match(disclaimer, /running equation.*at or above\s+8 km\/h/is);
+  assert.match(readme, /0\.1.{0,3}40 km\/h/s);
+  assert.match(readme, /20.{0,3}500 kg/s);
+  assert.match(readme, /0\.1.{0,5}1,440 minutes/s);
+  for (const source of [home, calorie, incline]) {
+    assert.match(source, /12th edition.*Appendices C and D/is);
+  }
   assert.match(styles, /\.calculator__note\s*\{[^}]*color:\s*#dce6df;[^}]*font-size:\s*0\.9rem;/s);
 });
 

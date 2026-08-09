@@ -71,6 +71,38 @@ test("30 minutes at 10 km/h covers 5 kilometers", () => {
   assert.equal(result.equation, "running");
 });
 
+test("walking incline uses the published equation coefficients", () => {
+  const result = calculateTreadmillMetrics({
+    speed: 6,
+    speedUnit: "kmh",
+    inclinePercent: 5,
+    weight: 70,
+    weightUnit: "kg",
+    durationMinutes: 30,
+    activityType: "walking",
+  });
+
+  assert.equal(result.raw.vo2MlKgMinute, 22.5);
+  assert.equal(result.raw.calories, 236.25);
+  assert.equal(result.calories.estimate, 236);
+});
+
+test("running incline uses the published equation coefficients", () => {
+  const result = calculateTreadmillMetrics({
+    speed: 12,
+    speedUnit: "kmh",
+    inclinePercent: 3,
+    weight: 70,
+    weightUnit: "kg",
+    durationMinutes: 30,
+    activityType: "running",
+  });
+
+  assert.equal(result.raw.vo2MlKgMinute, 48.9);
+  assert.equal(result.raw.calories, 513.45);
+  assert.equal(result.calories.estimate, 513);
+});
+
 test("equivalent metric and imperial weights produce equivalent calories", () => {
   const metric = calculateTreadmillMetrics({
     speed: 6,
@@ -195,6 +227,9 @@ for (const [label, overrides, message] of [
   ["negative weight", { weight: -1 }, /Weight must be greater than 0/],
   ["negative incline", { inclinePercent: -1 }, /Incline must be between 0% and 30%/],
   ["incline above 30", { inclinePercent: 31 }, /Incline must be between 0% and 30%/],
+  ["speed below supported range", { speed: Number.MIN_VALUE }, /Speed must be between 0\.1 and 40 km\/h/],
+  ["weight above supported range", { weight: 1e308 }, /Weight must be between 20 and 500 kg/],
+  ["duration above supported range", { durationMinutes: 1e308 }, /Duration must be between 0\.1 and 1440 minutes/],
 ]) {
   test(`${label} is rejected with a readable error`, () => {
     assert.throws(
@@ -213,3 +248,27 @@ for (const [label, overrides, message] of [
     );
   });
 }
+
+test("supported boundary values always return finite results", () => {
+  const result = calculateTreadmillMetrics({
+    speed: 0.1,
+    speedUnit: "kmh",
+    inclinePercent: 30,
+    weight: 500,
+    weightUnit: "kg",
+    durationMinutes: 1440,
+    activityType: "walking",
+  });
+
+  for (const value of [
+    ...Object.values(result.speed),
+    ...Object.values(result.distance),
+    ...Object.values(result.oxygen),
+    ...Object.values(result.calories),
+    ...Object.values(result.raw),
+  ]) {
+    assert.ok(Number.isFinite(value), `expected a finite result, received ${value}`);
+  }
+  assert.doesNotMatch(result.pace.perKilometer, /Infinity|NaN/);
+  assert.doesNotMatch(result.pace.perMile, /Infinity|NaN/);
+});

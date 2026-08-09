@@ -72,3 +72,56 @@ test("invalid pace seconds produce a validation error, not a scope warning", () 
   assert.match(screen.getByRole("alert").textContent ?? "", /seconds must be between 00 and 59/i);
   assert.equal(screen.queryByRole("status"), null);
 });
+
+test("numeric inputs publish the same supported ranges enforced by the engine", () => {
+  render(<TreadmillCalculator />);
+
+  const speed = screen.getByLabelText(/^Speed \(/) as HTMLInputElement;
+  const weight = screen.getByLabelText(/^Weight /) as HTMLInputElement;
+  const duration = screen.getByLabelText(/^Duration /) as HTMLInputElement;
+
+  assert.equal(speed.min, "0.1");
+  assert.equal(speed.max, "40");
+  assert.equal(weight.min, "20");
+  assert.equal(weight.max, "500");
+  assert.equal(duration.min, "0.1");
+  assert.equal(duration.max, "1440");
+});
+
+test("an out-of-range error can be corrected and Reset restores a clean default", () => {
+  const { container } = render(<TreadmillCalculator />);
+
+  const duration = screen.getByLabelText(/^Duration /) as HTMLInputElement;
+  fireEvent.change(duration, { target: { value: "1441" } });
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
+  assert.match(screen.getByRole("alert").textContent ?? "", /Duration must be between/i);
+
+  fireEvent.change(duration, { target: { value: "30" } });
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
+  assert.equal(screen.queryByRole("alert"), null);
+  assert.ok(container.querySelector(".result-heading__value"));
+
+  fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+  assert.equal((screen.getByLabelText(/^Speed \(/) as HTMLInputElement).value, "8");
+  assert.equal((screen.getByLabelText(/^Weight /) as HTMLInputElement).value, "70");
+  assert.equal((screen.getByLabelText(/^Duration /) as HTMLInputElement).value, "30");
+  assert.equal(screen.queryByRole("alert"), null);
+  assert.equal(screen.queryByRole("status"), null);
+  assert.equal(container.querySelector(".result-heading__value"), null);
+});
+
+test("changing activity type clears an obsolete range warning", () => {
+  render(<TreadmillCalculator />);
+
+  fireEvent.change(screen.getByLabelText("Activity type"), {
+    target: { value: "walking" },
+  });
+  fireEvent.change(screen.getByLabelText(/^Speed \(/), { target: { value: "8" } });
+  fireEvent.click(screen.getByRole("button", { name: "Calculate" }));
+  assert.match(screen.getByRole("status").textContent ?? "", /walking equation/i);
+
+  fireEvent.change(screen.getByLabelText("Activity type"), {
+    target: { value: "running" },
+  });
+  assert.equal(screen.queryByRole("status"), null);
+});
