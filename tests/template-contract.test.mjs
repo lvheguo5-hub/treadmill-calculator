@@ -28,6 +28,7 @@ test("exports static HTML with crawl controls", async () => {
   ]);
 
   assert.match(config, /output:\s*["']export["']/);
+  assert.match(config, /images:\s*\{[^}]*unoptimized:\s*true/s);
   assert.match(robots, /sitemap\.xml/);
   assert.match(sitemap, /route\.href === "\/" \? 1 : 0\.4/);
 });
