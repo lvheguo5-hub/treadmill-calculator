@@ -5,7 +5,10 @@ export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [...productRoutes, ...trustRoutes].map((route) => ({
-    url: new URL(route.href, `${siteConfig.url}/`).toString(),
+    url:
+      route.href === "/"
+        ? siteConfig.url
+        : new URL(route.href, `${siteConfig.url}/`).toString(),
     changeFrequency: route.href === "/" ? "weekly" : "monthly",
     priority: route.href === "/" ? 1 : 0.4,
   }));
