@@ -7,7 +7,7 @@ Launch status: local-ready; external preview not deployed or claimed
 
 - Repository: local independent repository `treadmill-calculator`
 - Deployment provider/project: Vercel / `treadmill-calculator-free` planned, not created or verified here
-- Verified source commit: `0b30d4c` (local product/config source used for browser acceptance; not deployed)
+- Verified source commit: `7def1f1` (fresh automated release gate; post-hardening browser recheck pending independent review)
 - Deployed source commit: not deployed
 - Deployment ID: not deployed
 - Preview URL: not verified
@@ -15,13 +15,14 @@ Launch status: local-ready; external preview not deployed or claimed
 ## Automated and browser verification
 
 - Framework/dependency gate: Next.js 16.3.0 Active LTS, React 18, ESLint 9 flat config; official-registry production audit returned `found 0 vulnerabilities`
-- Typecheck/lint/tests/build/static verification: PASS on 2026-08-10; 46/46 tests and 9-page noindex static contract
-- Index-enabled gate: PASS in a separate `NEXT_PUBLIC_INDEX_SITE=true` build with exact `index, follow`; final checked output rebuilt with exact robots/googlebot noindex while `robots.txt` remains `Allow: /`
+- Typecheck/lint/tests/build/static verification: PASS on 2026-08-10 after a fresh official-registry install; 59/59 tests and 9-page noindex static contract
+- Index-enabled gate: fail-closed check PASS—`NEXT_PUBLIC_INDEX_SITE=true` without an explicit site URL fails the build, and a `.vercel.app` URL is rejected by tests. A reserved custom-origin fixture build passed with exact `index, follow`; the final checked output was rebuilt with exact robots/googlebot noindex while `robots.txt` remains `Allow: /`. Real custom-domain verification remains external.
 - Sitemap determinism: two consecutive default builds returned SHA-256 `d22e873750a811fb4e663f63028f2330c2d9ad6cb1a10a52e4062cf1ca05101f`
 - Desktop/mobile/core/failure flows: PASS locally at 1280×900 and 390×844; mobile document width was exactly 390 px with no horizontal overflow
 - Valid flows: desktop `6:30 min/km` + Walking returned 4.62 km, 9.23 km/h and 5.74 mph with a non-error range warning; imperial Running `10:00 min/mile` recovered to 3 miles with no error/warning; mobile pace route returned the same `6:30` conversion and dual belt speed
-- Failure recovery: `6:60` produced `Pace seconds must be between 00 and 59.`; a corrected desktop value recalculated successfully. The mobile valid and invalid states were also exercised before the Chrome control bridge timed out during the final repeated recovery click.
-- Browser runtime: representative flows rendered without an application error overlay and the Next.js server returned 200 without runtime errors; a final dedicated console-log listing was not captured after the Chrome control timeout
+- Failure recovery: `6:60` produced `Pace seconds must be between 00 and 59.` and recovered after correction in the prior browser pass. New component behavior tests also verify that duration `1441` returns a readable range error, correction to `30` calculates, Reset clears output, and switching activity clears an obsolete warning.
+- Input/output safety: supported speed, weight, duration, and incline bounds are shared by engine and form; extreme finite inputs are rejected and all supported-boundary outputs are asserted finite. Walking and running nonzero-incline coefficient oracles are locked by tests.
+- Browser runtime: the prior source passed representative desktop/mobile flows without an application error overlay. A root post-hardening attempt used `127.0.0.1` and Next blocked the dev scripts as a local cross-origin origin mismatch; no product result is claimed from that attempt. Independent recheck must use `localhost` before deployment.
 - Sitemap route count and public HTTP results: 9/9 local routes returned HTTP 200; production HTTP pending deployment
 - HTTPS/canonical/apex/www path and query-string behavior: pending custom domain
 - Security headers: static `_headers` and parsed `vercel.json` configuration both pass; public response pending deployment
