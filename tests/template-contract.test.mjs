@@ -63,6 +63,7 @@ test("exports static HTML with crawl controls", async () => {
   assert.match(config, /output:\s*["']export["']/);
   assert.match(config, /images:\s*\{[^}]*unoptimized:\s*true/s);
   assert.match(config, /outputFileTracingRoot:\s*projectRoot/);
+  assert.match(config, /agentRules:\s*false/);
   assert.match(robots, /sitemap\.xml/);
   assert.match(sitemap, /route\.href === "\/" \? 1 : 0\.4/);
   assert.doesNotMatch(sitemap, /lastModified|new Date/);
