@@ -112,11 +112,38 @@ if (await exists("out/_headers")) {
   }
 }
 
+if (!(await exists("vercel.json"))) {
+  failures.push("Missing target-platform configuration: vercel.json");
+} else {
+  try {
+    const vercelConfig = JSON.parse(await readFile("vercel.json", "utf8"));
+    const catchAll = vercelConfig.headers?.find((entry) => entry.source === "/(.*)");
+    const configuredHeaders = new Map(
+      (catchAll?.headers ?? []).map(({ key, value }) => [key, value]),
+    );
+
+    for (const [key, value] of [
+      ["X-Content-Type-Options", "nosniff"],
+      ["Referrer-Policy", "strict-origin-when-cross-origin"],
+      ["Permissions-Policy", "camera=(), microphone=(), geolocation=()"],
+      ["X-Frame-Options", "SAMEORIGIN"],
+    ]) {
+      if (configuredHeaders.get(key) !== value) {
+        failures.push(`Missing Vercel header: ${key}: ${value}`);
+      }
+    }
+  } catch (error) {
+    failures.push(
+      `Invalid target-platform configuration: ${error instanceof Error ? error.message : "unknown error"}`,
+    );
+  }
+}
+
 if (failures.length) {
   console.error(failures.map((failure) => `- ${failure}`).join("\n"));
   process.exitCode = 1;
 } else {
   console.log(
-    `Verified ${locations.length} exported pages, unique metadata, ${indexSite ? "index" : "noindex"} crawl rules, brand assets, and security contracts.`,
+    `Verified ${locations.length} exported pages, unique metadata, ${indexSite ? "index" : "noindex"} crawl rules, brand assets, and static plus Vercel security contracts.`,
   );
 }

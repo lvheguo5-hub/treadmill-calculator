@@ -32,8 +32,13 @@ export default function DisclaimerPage() {
         every other factor that changes actual energy use.
       </p>
       <p>
-        The calculator uses its walking equation below 8 km/h and its running equation at or
-        above 8 km/h. That is an implementation boundary, not a determination of your actual gait.
+        The calculator does not infer your gait from belt speed. You select Walking or Running,
+        and that explicit choice controls the equation. The walking equation is intended for
+        speeds up to 6 km/h (3.73 mph); the running equation is intended for speeds at or above
+        8 km/h (4.97 mph). A result outside the selected equation&apos;s intended range shows a
+        scope warning rather than silently switching formulas.
+      </p>
+      <p>
         The displayed ±10% calorie band is illustrative, not a statistical confidence interval.
       </p>
       <h2>Safety</h2>

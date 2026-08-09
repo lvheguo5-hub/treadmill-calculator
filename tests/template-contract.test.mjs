@@ -31,9 +31,10 @@ test("exports static HTML with crawl controls", async () => {
   assert.match(config, /images:\s*\{[^}]*unoptimized:\s*true/s);
   assert.match(robots, /sitemap\.xml/);
   assert.match(sitemap, /route\.href === "\/" \? 1 : 0\.4/);
+  assert.doesNotMatch(sitemap, /lastModified|new Date/);
 });
 
-test("does not contain an existing product brand", async () => {
+test("uses the owned product brand without a release placeholder", async () => {
   const files = await Promise.all([
     read("app/page.tsx"),
     read("app/layout.tsx"),
@@ -41,9 +42,8 @@ test("does not contain an existing product brand", async () => {
   ]);
   const source = files.join("\n");
 
-  assert.doesNotMatch(source, /Free Couple Games/i);
-  assert.doesNotMatch(source, /freecouplegames\.com/i);
-  assert.doesNotMatch(source, /BriefCite/i);
+  assert.match(source, /Treadmill Lab/);
+  assert.doesNotMatch(source, /Example SEO Site|REPLACE_BEFORE_LAUNCH/i);
 });
 
 test("provides a guarded GA4 hook without a baked-in product ID", async () => {
@@ -70,10 +70,40 @@ test("provides a guarded GA4 hook without a baked-in product ID", async () => {
   assert.doesNotMatch(analytics, /(fcg_internal_traffic|prk_internal)/);
   assert.match(env, /NEXT_PUBLIC_GA_MEASUREMENT_ID=/);
   const source = [layout, analytics, env].join("");
-  assert.doesNotMatch(
-    source,
-    /G-(18QX9022FY|DZ2P1TDW9S)/,
+  assert.deepEqual(source.match(/G-[A-Z0-9]{6,}/g) ?? [], []);
+});
+
+test("target-platform headers are declared and parsed by the static gate", async () => {
+  const [vercel, verifier] = await Promise.all([
+    read("vercel.json").then(JSON.parse),
+    read("scripts/verify-static-output.mjs"),
+  ]);
+  const route = vercel.headers.find((entry) => entry.source === "/(.*)");
+  const headers = Object.fromEntries(
+    route.headers.map(({ key, value }) => [key, value]),
   );
+
+  assert.deepEqual(headers, {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "X-Frame-Options": "SAMEORIGIN",
+  });
+  assert.match(verifier, /readFile\("vercel\.json"/);
+  assert.match(verifier, /JSON\.parse/);
+  assert.match(verifier, /Missing Vercel header/);
+});
+
+test("formula guidance and result disclaimer remain readable", async () => {
+  const [disclaimer, styles] = await Promise.all([
+    read("app/disclaimer/page.tsx"),
+    read("app/globals.css"),
+  ]);
+
+  assert.match(disclaimer, /select Walking or Running/i);
+  assert.match(disclaimer, /walking equation.*up to 6 km\/h/is);
+  assert.match(disclaimer, /running equation.*at or above\s+8 km\/h/is);
+  assert.match(styles, /\.calculator__note\s*\{[^}]*color:\s*#dce6df;[^}]*font-size:\s*0\.9rem;/s);
 });
 
 test("provides deterministic brand generation and launch evidence hooks", async () => {

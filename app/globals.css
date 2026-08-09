@@ -445,8 +445,8 @@ p {
 
 .calculator__note {
   margin: 26px 0 0;
-  color: #acbbb1;
-  font-size: 0.78rem;
+  color: #dce6df;
+  font-size: 0.9rem;
   line-height: 1.55;
 }
 
@@ -569,7 +569,8 @@ p {
 
 .trust-page p,
 .trust-page li {
-  color: var(--muted);
+  color: #43534c;
+  font-size: 1rem;
   line-height: 1.75;
 }
 
