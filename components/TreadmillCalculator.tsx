@@ -5,6 +5,7 @@ import {
   calculateTreadmillMetrics,
   paceFromSpeed,
   speedFromPace,
+  type ActivityType,
   type TreadmillMetrics,
 } from "@/lib/treadmill-calculations.mjs";
 
@@ -41,6 +42,7 @@ function compactNumber(value: number): string {
 export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode }) {
   const [inputKind, setInputKind] = useState<InputKind>("speed");
   const [unitSystem, setUnitSystem] = useState<UnitSystem>("metric");
+  const [activityType, setActivityType] = useState<ActivityType>("running");
   const [movement, setMovement] = useState("8");
   const [incline, setIncline] = useState(mode === "incline" ? "5" : "1");
   const [weight, setWeight] = useState("70");
@@ -67,24 +69,19 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
   function switchInputKind(nextKind: InputKind) {
     if (nextKind === inputKind) return;
 
-    const value = Number(movement);
-    if (Number.isFinite(value) && value > 0) {
+    if (movement.trim() !== "") {
       try {
         if (nextKind === "pace") {
           const converted = paceFromSpeed(
-            value,
+            Number(movement),
             unitSystem === "metric" ? "kmh" : "mph",
           );
           setMovement(
-            compactNumber(
-              unitSystem === "metric"
-                ? converted.raw.minutesPerKilometer
-                : converted.raw.minutesPerMile,
-            ),
+            unitSystem === "metric" ? converted.perKilometer : converted.perMile,
           );
         } else {
           const converted = speedFromPace(
-            value,
+            movement,
             unitSystem === "metric" ? "min-km" : "min-mile",
           );
           setMovement(
@@ -107,17 +104,26 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
   function switchUnitSystem(nextSystem: UnitSystem) {
     if (nextSystem === unitSystem) return;
 
-    const movementValue = Number(movement);
-    if (Number.isFinite(movementValue) && movementValue > 0) {
-      const convertedMovement =
-        inputKind === "speed"
-          ? nextSystem === "imperial"
-            ? movementValue / KILOMETERS_PER_MILE
-            : movementValue * KILOMETERS_PER_MILE
-          : nextSystem === "imperial"
-            ? movementValue * KILOMETERS_PER_MILE
-            : movementValue / KILOMETERS_PER_MILE;
-      setMovement(compactNumber(convertedMovement));
+    if (movement.trim() !== "") {
+      try {
+        if (inputKind === "speed") {
+          const movementValue = Number(movement);
+          const convertedMovement =
+            nextSystem === "imperial"
+              ? movementValue / KILOMETERS_PER_MILE
+              : movementValue * KILOMETERS_PER_MILE;
+          setMovement(compactNumber(convertedMovement));
+        } else {
+          const speed = speedFromPace(
+            movement,
+            unitSystem === "metric" ? "min-km" : "min-mile",
+          );
+          const pace = paceFromSpeed(speed.raw.kilometersPerHour, "kmh");
+          setMovement(nextSystem === "imperial" ? pace.perMile : pace.perKilometer);
+        }
+      } catch {
+        // Keep the user's current value so they can correct it after switching.
+      }
     }
 
     const weightValue = Number(weight);
@@ -146,13 +152,12 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
     }
 
     try {
-      const movementValue = Number(movement);
-      let normalizedSpeed = movementValue;
+      let normalizedSpeed = Number(movement);
       let speedUnit: "kmh" | "mph" = unitSystem === "metric" ? "kmh" : "mph";
 
       if (inputKind === "pace") {
         const converted = speedFromPace(
-          movementValue,
+          movement,
           unitSystem === "metric" ? "min-km" : "min-mile",
         );
         normalizedSpeed = converted.raw.kilometersPerHour;
@@ -167,6 +172,7 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
           weight: Number(weight),
           weightUnit: unitSystem === "metric" ? "kg" : "lb",
           durationMinutes: Number(duration),
+          activityType,
         }),
       );
     } catch (caught) {
@@ -178,6 +184,7 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
   function handleReset() {
     setInputKind("speed");
     setUnitSystem("metric");
+    setActivityType("running");
     setMovement("8");
     setIncline(mode === "incline" ? "5" : "1");
     setWeight("70");
@@ -218,22 +225,47 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
           </select>
         </div>
 
+        <div className="field field--wide">
+          <label htmlFor={`activity-type-${mode}`}>Activity type</label>
+          <select
+            id={`activity-type-${mode}`}
+            value={activityType}
+            aria-describedby={`activity-type-help-${mode}`}
+            onChange={(event) => {
+              setActivityType(event.target.value as ActivityType);
+              clearOutput();
+            }}
+          >
+            <option value="walking">Walking</option>
+            <option value="running">Running</option>
+          </select>
+          <small className="field__hint" id={`activity-type-help-${mode}`}>
+            This selection controls which ACSM equation is used.
+          </small>
+        </div>
+
         <div className="field">
           <label htmlFor={`movement-${mode}`}>
             {movementLabel} <span>({movementUnit})</span>
           </label>
           <input
             id={`movement-${mode}`}
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="0.01"
+            type={inputKind === "pace" ? "text" : "number"}
+            inputMode={inputKind === "pace" ? "text" : "decimal"}
+            min={inputKind === "speed" ? "0" : undefined}
+            step={inputKind === "speed" ? "0.01" : undefined}
+            aria-describedby={inputKind === "pace" ? `pace-help-${mode}` : undefined}
             value={movement}
             onChange={(event) => {
               setMovement(event.target.value);
               clearOutput();
             }}
           />
+          {inputKind === "pace" ? (
+            <small className="field__hint" id={`pace-help-${mode}`}>
+              Use M:SS (for example 6:30) or decimal minutes (for example 6.5).
+            </small>
+          ) : null}
         </div>
 
         <div className="field">
@@ -316,13 +348,29 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
                 {mode === "calories"
                   ? `${result.calories.low}–${result.calories.high} kcal`
                   : mode === "pace"
-                    ? `${result.pace.perKilometer} min/km`
+                    ? unitSystem === "metric"
+                      ? `${result.pace.perKilometer} min/km`
+                      : `${result.pace.perMile} min/mile`
                     : mode === "incline"
                       ? `${result.oxygen.vo2MlKgMinute} ml/kg/min`
-                      : `${result.distance.kilometers} km`}
+                      : unitSystem === "metric"
+                        ? `${result.distance.kilometers} km`
+                        : `${result.distance.miles} miles`}
               </p>
             </div>
+            {result.warnings.length ? (
+              <div className="calculator__warning" role="status">
+                {result.warnings.map((warning) => (
+                  <p key={warning}>{warning}</p>
+                ))}
+              </div>
+            ) : null}
             <dl className="result-grid">
+              <div>
+                <dt>Belt speed</dt>
+                <dd>{result.speed.kilometersPerHour} km/h</dd>
+                <dd>{result.speed.milesPerHour} mph</dd>
+              </div>
               <div>
                 <dt>Pace</dt>
                 <dd>{result.pace.perKilometer} min/km</dd>
@@ -356,4 +404,3 @@ export function TreadmillCalculator({ mode = "all" }: { mode?: CalculatorMode })
     </section>
   );
 }
-

@@ -324,6 +324,12 @@ p {
   font-weight: 650;
 }
 
+.field__hint {
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
 .field input,
 .field select {
   width: 100%;
@@ -389,6 +395,21 @@ p {
   font-weight: 900;
   letter-spacing: -0.045em;
   line-height: 1;
+}
+
+.calculator__warning {
+  margin-top: 22px;
+  border-left: 4px solid #f0c644;
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: #fff5c2;
+  color: #493b00;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.calculator__warning p {
+  margin: 0;
 }
 
 .result-grid {
