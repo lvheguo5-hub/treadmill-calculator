@@ -6,7 +6,7 @@
 
 **Architecture:** Copy the approved static SEO template, keep math in a dependency-free ESM module, and have one React calculator component accept a page mode. The site exports static HTML; all calculations and analytics gating remain browser-local.
 
-**Tech Stack:** Next.js 14, React 18, TypeScript, Node test runner, CSS, Vercel static deployment.
+**Tech Stack:** Next.js 15.5.18, React 18, TypeScript, Node test runner, CSS, Vercel static deployment. The pin follows the [Next.js support policy](https://nextjs.org/support-policy) and [May 2026 security release](https://vercel.com/changelog/next-js-may-2026-security-release).
 
 ---
 
@@ -29,9 +29,9 @@
 - Create: `lib/treadmill-calculations.mjs`
 - Create: `lib/treadmill-calculations.d.ts`
 
-- [ ] Write failing tests that import `calculateTreadmillMetrics`, `paceFromSpeed`, and `speedFromPace` and assert: 10 km/h equals 6:00 min/km; 6 mph produces about 10:00 min/mile; 30 minutes at 10 km/h equals 5 km; imperial and metric weight give equivalent calories; zero/negative duration, speed, weight, incline below 0, and incline above 30 throw readable errors.
+- [ ] Write failing tests that import `calculateTreadmillMetrics`, `paceFromSpeed`, `parsePaceMinutes`, and `speedFromPace` and assert: 10 km/h equals 6:00 min/km; `6:30` min/km and `10:00` min/mile parse correctly; decimal pace remains supported; 30 minutes at 10 km/h equals 5 km; imperial and metric weight give equivalent calories; invalid pace, duration, speed, weight, incline, and activity type throw readable errors.
 - [ ] Run `node --test tests/treadmill-calculations.test.mjs` and confirm the module-not-found failure.
-- [ ] Implement conversions with exact `1 mile = 1.609344 km`; calculate distance from speed and time; use ACSM walking equation below 8 km/h and running equation at or above 8 km/h with speed in metres/minute, grade as a decimal, and calories as `VO2 * kg / 1000 * 5 * minutes`. Return rounded display values plus the unrounded values used by callers.
+- [ ] Implement conversions with exact `1 mile = 1.609344 km`; calculate distance from speed and time; make explicit Walking/Running selection control the ACSM equation, with walking above 6 km/h and running below 8 km/h returned as scope warnings rather than errors. Cover 5.9/6/7.99/8/8.01 continuity under each selected type. Return rounded display values plus the unrounded values used by callers.
 - [ ] Run the focused test and then `npm test`; confirm green.
 - [ ] Commit with `feat: add verified treadmill calculations`.
 
@@ -48,7 +48,7 @@
 
 - [ ] Write a failing static contract test asserting all four routes exist, import `TreadmillCalculator`, and contain distinct H1/metadata intent; assert the component includes speed/pace, unit, incline, weight, duration, calculate/reset controls, result region, and validation message.
 - [ ] Run the focused test and confirm it fails because the routes/component are absent.
-- [ ] Build an accessible calculator with numeric labels, metric/imperial switching, inline errors, an `aria-live` result, reset, and mode-specific emphasis. Never send entered values to analytics.
+- [ ] Build an accessible calculator with explicit activity selection, M:SS or decimal pace, metric/imperial switching, dual-unit belt speed, inline errors, non-error scope warnings, an `aria-live` result, reset, and mode-specific emphasis. Add a rendered component interaction contract; never send entered values to analytics.
 - [ ] Make the homepage the complete calculator. Each long-tail route must expose the same engine but lead with a unique task explanation, preset focus, formula section, examples, FAQ, and links back to the other tools.
 - [ ] Run tests and confirm green.
 - [ ] Commit with `feat: build treadmill calculator experience`.
@@ -65,7 +65,7 @@
 - Modify: `public/favicon-source.svg`, `public/og-image-source.svg`
 - Modify: `docs/launch-checklist.md`
 
-- [ ] First extend the contract test to fail unless the site name is `Treadmill Lab`, every public route is in the sitemap, disclaimer language says estimates are not medical advice, and default robots output is noindex/disallow unless `NEXT_PUBLIC_INDEX_SITE=true`.
+- [ ] First extend the contract test to fail unless the site name is `Treadmill Lab`, every public route is in the sitemap, disclaimer language says estimates are not medical advice, and preview pages emit exact robots/googlebot noindex meta while `robots.txt` remains `Allow: /`.
 - [ ] Replace every template placeholder, write truthful local-processing/privacy copy, define canonical URLs from `NEXT_PUBLIC_SITE_URL`, and add visible calculation-method citations without claiming medical accuracy.
 - [ ] Create a simple running-belt brand mark and social card source, then run `npm run generate:brand`.
 - [ ] Leave GA4 disabled without a real Measurement ID and record `analytics-pending` plus consent decision in the launch checklist.
@@ -76,9 +76,8 @@
 **Files:**
 - Modify: `docs/launch-checklist.md`
 
-- [ ] Run `npm run verify`; expected result is exit 0.
+- [ ] Pin Next.js and `eslint-config-next` to 15.5.18, force metadata routes static, and run `npm run verify`; expected result is exit 0.
 - [ ] Run `git diff --check` and a secret/placeholder scan for `REPLACE_BEFORE_LAUNCH`, template domains, other product names, Google IDs, tokens, and email addresses.
 - [ ] Start the production build locally and verify homepage plus three tool routes at desktop/mobile widths, one valid calculation, one invalid calculation, robots, sitemap, icons, and OG image.
 - [ ] Record the verified source commit and unresolved external states without inventing a deployment ID or URL.
 - [ ] Commit with `docs: record treadmill launch readiness` and report `DONE`, test evidence, source commit, and any blocker. Do not deploy, push, buy, or edit the central ops repository.
-

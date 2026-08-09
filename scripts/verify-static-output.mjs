@@ -84,19 +84,35 @@ for (const location of locations) {
     failures.push(`Unreplaced release placeholder: ${location}`);
   }
 
-  const hasNoindex = /<meta name="robots" content="[^"]*noindex/i.test(html);
-  if (!indexSite && !hasNoindex) failures.push(`Preview page is missing noindex: ${location}`);
-  if (indexSite && hasNoindex) failures.push(`Index-enabled page still has noindex: ${location}`);
+  const expectedRobotsMeta = indexSite ? "index, follow" : "noindex, nofollow";
+  const expectedGooglebotMeta = indexSite
+    ? "index, follow"
+    : "noindex, nofollow, noimageindex";
+  const robotsMeta = html.match(/<meta name="robots" content="([^"]+)"/)?.[1];
+  const googlebotMeta = html.match(/<meta name="googlebot" content="([^"]+)"/)?.[1];
+
+  if (robotsMeta !== expectedRobotsMeta) {
+    failures.push(
+      `Incorrect robots meta for ${location}: expected "${expectedRobotsMeta}", found "${robotsMeta ?? "missing"}"`,
+    );
+  }
+  if (googlebotMeta !== expectedGooglebotMeta) {
+    failures.push(
+      `Incorrect googlebot meta for ${location}: expected "${expectedGooglebotMeta}", found "${googlebotMeta ?? "missing"}"`,
+    );
+  }
 }
 
 if (await exists("out/robots.txt")) {
   const robots = await readFile("out/robots.txt", "utf8");
-  if (!robots.includes("sitemap.xml")) failures.push("robots.txt lacks sitemap.xml");
-  if (!indexSite && !robots.includes("Disallow: /")) {
-    failures.push("Preview robots.txt must disallow crawling");
-  }
-  if (indexSite && !robots.includes("Allow: /")) {
-    failures.push("Index-enabled robots.txt must allow crawling");
+  const expectedRobotsText = [
+    "User-Agent: *",
+    "Allow: /",
+    "",
+    `Sitemap: ${expectedSiteUrl}/sitemap.xml`,
+  ].join("\n");
+  if (robots.trim() !== expectedRobotsText) {
+    failures.push("robots.txt must allow crawling so page-level noindex can be observed");
   }
 }
 

@@ -116,10 +116,14 @@ test("brand, public routes, and preview indexing are fail-closed", async () => {
     assert.ok(site.includes(`href: "${route}"`), `missing public route: ${route}`);
   }
   assert.match(sitemap, /\.\.\.productRoutes, \.\.\.trustRoutes/);
-  assert.match(robots, /NEXT_PUBLIC_INDEX_SITE === "true"/);
-  assert.match(robots, /disallow:\s*"\/"/);
+  assert.doesNotMatch(robots, /NEXT_PUBLIC_INDEX_SITE/);
+  assert.match(robots, /allow:\s*"\/"/);
+  assert.doesNotMatch(robots, /disallow:/);
   assert.match(layout, /robots:\s*\{/);
   assert.match(layout, /index:\s*indexSite/);
+  assert.match(layout, /googleBot:\s*\{/);
+  assert.match(verifier, /expectedRobotsText/);
+  assert.match(verifier, /expectedGooglebotMeta/);
   assert.match(env, /NEXT_PUBLIC_INDEX_SITE=false/);
   assert.match(disclaimer, /estimates are not medical advice/i);
   assert.match(verifier, /Expected 9 unique sitemap URLs/);

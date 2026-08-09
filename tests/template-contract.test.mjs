@@ -20,18 +20,48 @@ const brandGenerator = fileURLToPath(
   new URL("../scripts/generate-brand-assets.mjs", import.meta.url),
 );
 
+test("pins the supported May 2026 Next.js security release", async () => {
+  const packageJson = await read("package.json").then(JSON.parse);
+
+  assert.equal(packageJson.dependencies.next, "15.5.18");
+  assert.equal(packageJson.devDependencies["eslint-config-next"], "15.5.18");
+  assert.equal(packageJson.dependencies.react, "18.3.1");
+  assert.equal(packageJson.dependencies["react-dom"], "18.3.1");
+  assert.match(packageJson.scripts.lint, /^eslint /);
+  assert.doesNotMatch(packageJson.scripts.lint, /next lint/);
+});
+
+test("approved design records the supported framework and crawl contract", async () => {
+  const [spec, plan, readme] = await Promise.all([
+    read("docs/superpowers/specs/2026-08-09-treadmill-calculator-design.md"),
+    read("docs/superpowers/plans/2026-08-09-treadmill-calculator.md"),
+    read("README.md"),
+  ]);
+
+  for (const document of [spec, plan, readme]) {
+    assert.match(document, /Next\.js 15\.5\.18/);
+  }
+  assert.match(spec, /noindex.*robots.*Allow:\s*\//is);
+  assert.match(plan, /noindex.*robots.*Allow:\s*\//is);
+});
+
 test("exports static HTML with crawl controls", async () => {
-  const [config, robots, sitemap] = await Promise.all([
+  const [config, robots, sitemap, manifest] = await Promise.all([
     read("next.config.mjs"),
     read("app/robots.ts"),
     read("app/sitemap.ts"),
+    read("app/manifest.ts"),
   ]);
 
   assert.match(config, /output:\s*["']export["']/);
   assert.match(config, /images:\s*\{[^}]*unoptimized:\s*true/s);
+  assert.match(config, /outputFileTracingRoot:\s*projectRoot/);
   assert.match(robots, /sitemap\.xml/);
   assert.match(sitemap, /route\.href === "\/" \? 1 : 0\.4/);
   assert.doesNotMatch(sitemap, /lastModified|new Date/);
+  for (const metadataRoute of [robots, sitemap, manifest]) {
+    assert.match(metadataRoute, /export const dynamic = "force-static"/);
+  }
 });
 
 test("uses the owned product brand without a release placeholder", async () => {

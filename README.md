@@ -4,6 +4,9 @@ Treadmill Lab is a static, browser-only treadmill calculator for pace, distance,
 incline effort, and estimated calories. It includes three focused routes plus
 About, Contact, Privacy Policy, Terms, and Disclaimer pages.
 
+Runtime baseline: Next.js 15.5.18 with React 18. The framework pin follows the
+May 2026 security release and keeps the site on a supported Next.js major.
+
 ## Local use
 
 ```bash
@@ -19,7 +22,8 @@ npm run verify
 
 The gate checks TypeScript, lint, unit and route contracts, static export,
 unique metadata, sitemap coverage, default preview noindex, brand assets, and
-security-header configuration.
+security-header configuration. It also checks the exact robots and googlebot
+meta values plus the Vercel header configuration.
 
 ## Release configuration
 
@@ -27,7 +31,9 @@ security-header configuration.
   default is the planned Vercel preview address; deployment remains unverified until
   recorded in `docs/launch-checklist.md`.
 - `NEXT_PUBLIC_INDEX_SITE=false` is the safe preview default. Change it only after a
-  custom canonical domain is bound and verified.
+  custom canonical domain is bound and verified. Preview pages emit noindex in both
+  robots and googlebot meta while `robots.txt` stays `Allow: /`, so crawlers can
+  observe the page-level directive.
 - `NEXT_PUBLIC_GA_MEASUREMENT_ID` is empty. Analytics remains `analytics-pending`;
   do not enable it until the Privacy Policy and consent decision are current and
   runtime requests plus Realtime/DebugView can be verified.

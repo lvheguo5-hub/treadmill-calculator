@@ -1,6 +1,6 @@
 # Treadmill Lab 首版设计
 
-状态：已批准执行（2026-08-09）
+状态：已批准执行（2026-08-09）；发布安全基线于 2026-08-10 修订
 
 ## 目标
 
@@ -17,15 +17,16 @@
 
 ## 核心交互
 
-用户输入速度或配速、坡度、体重和时长；即时获得配速、距离、ACSM 估算耗氧量、热量范围和公式说明。公式纯函数与 UI 分离，所有输入只在浏览器内计算。空值、负数、不可能的坡度或速度必须显示可理解错误。
+用户输入速度或配速、坡度、体重和时长，并明确选择 `Walking` 或 `Running`；即时获得配速、距离、皮带速度、ACSM 估算耗氧量、热量范围和公式说明。配速接受 `M:SS` 和明确标注的十进制分钟，秒数必须小于 60。用户选择决定公式；Walking 高于 6 km/h 或 Running 低于 8 km/h 时只显示适用范围警告，不报输入错误，也不自动切换公式。公式纯函数与 UI 分离，所有输入只在浏览器内计算。
 
 ## SEO 与发布
 
-- Next.js 14 静态导出，从 Web Chuhai 模板复用信任页、品牌资产、sitemap、robots 和验收脚本。
+- Next.js 15.5.18 + React 18 静态导出，从 Web Chuhai 模板复用信任页、品牌资产、sitemap、robots 和验收脚本。Next.js 14.x 已不在官方支持范围，15.5.18 是 2026-05 安全公告要求的修复版本。
 - 每页唯一 Title、Description、H1 和 canonical；长尾页不是只换关键词的重复页。
 - Vercel 预览项目名：`treadmill-calculator-free`。
-- 预览阶段 `NEXT_PUBLIC_INDEX_SITE=false`，全站 noindex；绑定自定义域名并核对 canonical 后才切换为 `true`。
+- 预览阶段 `NEXT_PUBLIC_INDEX_SITE=false`，每页 `robots` 和 `googlebot` meta 均为 noindex；`robots.txt` 保持 `Allow: /`，让爬虫能读到页面级 noindex。绑定自定义域名并核对 canonical 后才切换为 `true`。
 - 新 GA4 Property/Data Stream 在账号门禁完成前记为 `analytics-pending`，不借用其他站的 Measurement ID。
+- 安全依据：[Next.js Support Policy](https://nextjs.org/support-policy) 与 [Next.js May 2026 security release](https://vercel.com/changelog/next-js-may-2026-security-release)。
 
 ## 不做
 
@@ -33,5 +34,4 @@
 
 ## 验收
 
-纯函数边界测试、类型检查、lint、静态构建、metadata/robots/sitemap/品牌扫描全部通过；桌面与手机能完成一次正常计算和一次错误恢复；公开预览 URL 可访问且仍为 noindex。
-
+纯函数边界测试、真实组件交互测试、类型检查、lint、静态构建、metadata/robots/googlebot/sitemap/品牌扫描全部通过；桌面与手机能完成一次正常计算和一次错误恢复；公开预览 URL 可访问且仍为 noindex。

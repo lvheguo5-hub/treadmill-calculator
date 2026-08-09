@@ -1,13 +1,11 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site";
 
-export default function robots(): MetadataRoute.Robots {
-  const indexSite = process.env.NEXT_PUBLIC_INDEX_SITE === "true";
+export const dynamic = "force-static";
 
+export default function robots(): MetadataRoute.Robots {
   return {
-    rules: indexSite
-      ? { userAgent: "*", allow: "/" }
-      : { userAgent: "*", disallow: "/" },
+    rules: { userAgent: "*", allow: "/" },
     sitemap: `${siteConfig.url}/sitemap.xml`,
   };
 }
