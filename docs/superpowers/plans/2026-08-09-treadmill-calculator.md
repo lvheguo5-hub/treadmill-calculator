@@ -1,0 +1,84 @@
+# Treadmill Lab Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Build a production-verifiable static treadmill calculator with three differentiated search pages and a noindex Vercel preview.
+
+**Architecture:** Copy the approved static SEO template, keep math in a dependency-free ESM module, and have one React calculator component accept a page mode. The site exports static HTML; all calculations and analytics gating remain browser-local.
+
+**Tech Stack:** Next.js 14, React 18, TypeScript, Node test runner, CSS, Vercel static deployment.
+
+---
+
+### Task 1: Scaffold the independent product
+
+**Files:**
+- Create: all template files copied from `/Users/dazhilv/Downloads/web出海工作区/web-chuhai-ops/templates/static-seo-site/`
+- Create: `.gitignore`
+- Modify: `package.json`
+
+- [ ] Copy the tracked template into the repository without copying `.git` or generated `out`/`node_modules` directories.
+- [ ] Set package name to `treadmill-calculator`, keep static export, and add `.gitignore` entries for `node_modules`, `.next`, `out`, `.vercel`, `.env*`, and macOS metadata.
+- [ ] Run `npm ci`; confirm the untouched template verification fails only on launch placeholders.
+- [ ] Commit with `chore: scaffold treadmill calculator`.
+
+### Task 2: Implement calculation behavior with RED/GREEN tests
+
+**Files:**
+- Create: `tests/treadmill-calculations.test.mjs`
+- Create: `lib/treadmill-calculations.mjs`
+- Create: `lib/treadmill-calculations.d.ts`
+
+- [ ] Write failing tests that import `calculateTreadmillMetrics`, `paceFromSpeed`, and `speedFromPace` and assert: 10 km/h equals 6:00 min/km; 6 mph produces about 10:00 min/mile; 30 minutes at 10 km/h equals 5 km; imperial and metric weight give equivalent calories; zero/negative duration, speed, weight, incline below 0, and incline above 30 throw readable errors.
+- [ ] Run `node --test tests/treadmill-calculations.test.mjs` and confirm the module-not-found failure.
+- [ ] Implement conversions with exact `1 mile = 1.609344 km`; calculate distance from speed and time; use ACSM walking equation below 8 km/h and running equation at or above 8 km/h with speed in metres/minute, grade as a decimal, and calories as `VO2 * kg / 1000 * 5 * minutes`. Return rounded display values plus the unrounded values used by callers.
+- [ ] Run the focused test and then `npm test`; confirm green.
+- [ ] Commit with `feat: add verified treadmill calculations`.
+
+### Task 3: Build the calculator and differentiated routes
+
+**Files:**
+- Create: `components/TreadmillCalculator.tsx`
+- Create: `tests/treadmill-site-contract.test.mjs`
+- Modify: `app/page.tsx`
+- Create: `app/treadmill-calorie-calculator/page.tsx`
+- Create: `app/treadmill-pace-calculator/page.tsx`
+- Create: `app/treadmill-incline-calculator/page.tsx`
+- Modify: `app/globals.css`
+
+- [ ] Write a failing static contract test asserting all four routes exist, import `TreadmillCalculator`, and contain distinct H1/metadata intent; assert the component includes speed/pace, unit, incline, weight, duration, calculate/reset controls, result region, and validation message.
+- [ ] Run the focused test and confirm it fails because the routes/component are absent.
+- [ ] Build an accessible calculator with numeric labels, metric/imperial switching, inline errors, an `aria-live` result, reset, and mode-specific emphasis. Never send entered values to analytics.
+- [ ] Make the homepage the complete calculator. Each long-tail route must expose the same engine but lead with a unique task explanation, preset focus, formula section, examples, FAQ, and links back to the other tools.
+- [ ] Run tests and confirm green.
+- [ ] Commit with `feat: build treadmill calculator experience`.
+
+### Task 4: Complete SEO, trust, brand, and preview indexing gates
+
+**Files:**
+- Modify: `lib/site.ts`
+- Modify: `app/layout.tsx`
+- Modify: `app/robots.ts`
+- Modify: `app/sitemap.ts`
+- Create: `app/disclaimer/page.tsx`
+- Modify: `app/about/page.tsx`, `app/contact/page.tsx`, `app/privacy/page.tsx`, `app/terms/page.tsx`
+- Modify: `public/favicon-source.svg`, `public/og-image-source.svg`
+- Modify: `docs/launch-checklist.md`
+
+- [ ] First extend the contract test to fail unless the site name is `Treadmill Lab`, every public route is in the sitemap, disclaimer language says estimates are not medical advice, and default robots output is noindex/disallow unless `NEXT_PUBLIC_INDEX_SITE=true`.
+- [ ] Replace every template placeholder, write truthful local-processing/privacy copy, define canonical URLs from `NEXT_PUBLIC_SITE_URL`, and add visible calculation-method citations without claiming medical accuracy.
+- [ ] Create a simple running-belt brand mark and social card source, then run `npm run generate:brand`.
+- [ ] Leave GA4 disabled without a real Measurement ID and record `analytics-pending` plus consent decision in the launch checklist.
+- [ ] Run tests and commit with `feat: complete treadmill launch contract`.
+
+### Task 5: Verify and hand off for deployment
+
+**Files:**
+- Modify: `docs/launch-checklist.md`
+
+- [ ] Run `npm run verify`; expected result is exit 0.
+- [ ] Run `git diff --check` and a secret/placeholder scan for `REPLACE_BEFORE_LAUNCH`, template domains, other product names, Google IDs, tokens, and email addresses.
+- [ ] Start the production build locally and verify homepage plus three tool routes at desktop/mobile widths, one valid calculation, one invalid calculation, robots, sitemap, icons, and OG image.
+- [ ] Record the verified source commit and unresolved external states without inventing a deployment ID or URL.
+- [ ] Commit with `docs: record treadmill launch readiness` and report `DONE`, test evidence, source commit, and any blocker. Do not deploy, push, buy, or edit the central ops repository.
+
