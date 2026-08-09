@@ -3,26 +3,30 @@ function normalizeUrl(value: string): string {
 }
 
 export const siteConfig = {
-  name: process.env.NEXT_PUBLIC_SITE_NAME ?? "Example SEO Site",
+  name: "Treadmill Lab",
   description:
-    process.env.NEXT_PUBLIC_SITE_DESCRIPTION ??
-    "A fast, useful website with one clear purpose.",
+    "Free browser-based treadmill calculators for pace, distance, incline effort, and estimated calories.",
   url: normalizeUrl(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com",
+    process.env.NEXT_PUBLIC_SITE_URL ??
+      "https://treadmill-calculator-free.vercel.app",
   ),
-  themeColor: process.env.NEXT_PUBLIC_THEME_COLOR ?? "#0f172a",
-  backgroundColor:
-    process.env.NEXT_PUBLIC_BACKGROUND_COLOR ?? "#0f172a",
+  themeColor: "#1c3028",
+  backgroundColor: "#f5f6ed",
 };
 
-export const productRoutes = [{ href: "/", label: "Home" }] as const;
+export const productRoutes = [
+  { href: "/", label: "Calculator" },
+  { href: "/treadmill-calorie-calculator", label: "Calories" },
+  { href: "/treadmill-pace-calculator", label: "Pace" },
+  { href: "/treadmill-incline-calculator", label: "Incline" },
+] as const;
 
 export const trustRoutes = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
+  { href: "/disclaimer", label: "Disclaimer" },
 ] as const;
 
-export const contactEmail =
-  process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "REPLACE_BEFORE_LAUNCH";
+export const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null;

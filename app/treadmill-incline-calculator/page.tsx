@@ -7,6 +7,20 @@ export const metadata: Metadata = {
   description:
     "Compare treadmill incline intensity with an ACSM oxygen-demand estimate based on speed and grade.",
   alternates: { canonical: "/treadmill-incline-calculator" },
+  openGraph: {
+    title: "Treadmill Incline Calculator",
+    description:
+      "Compare treadmill incline intensity with an ACSM oxygen-demand estimate based on speed and grade.",
+    url: "/treadmill-incline-calculator",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Treadmill incline calculator" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Treadmill Incline Calculator",
+    description:
+      "Compare treadmill incline intensity with an ACSM oxygen-demand estimate based on speed and grade.",
+    images: ["/og-image.png"],
+  },
 };
 
 export default function TreadmillInclineCalculatorPage() {
@@ -36,6 +50,9 @@ export default function TreadmillInclineCalculatorPage() {
           <p>
             Running VO₂ = 0.2 × speed + 0.9 × speed × grade + 3.5. Walking uses 0.1 and
             1.8 coefficients. Speed is meters per minute and grade is incline ÷ 100.
+          </p>
+          <p className="source-list">
+            Source: <a href="https://acsm.org/commonly-used-equations-provided-on-exams/" target="_blank" rel="noreferrer">American College of Sports Medicine metabolic equation reference</a>.
           </p>
         </section>
         <section>

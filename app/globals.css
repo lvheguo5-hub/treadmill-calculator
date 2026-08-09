@@ -517,6 +517,18 @@ p {
   padding-block: 7px;
 }
 
+.source-list {
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.source-list a {
+  color: #405b00;
+  font-weight: 750;
+  text-underline-offset: 3px;
+}
+
 .trust-page {
   width: min(780px, calc(100% - 32px));
   min-height: 60vh;

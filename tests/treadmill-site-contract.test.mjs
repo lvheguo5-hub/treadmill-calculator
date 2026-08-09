@@ -90,3 +90,73 @@ test("each long-tail page supplies task-specific guidance and cross-links", asyn
   assert.ok(sources[2].includes('mode="incline"'));
 });
 
+test("brand, public routes, and preview indexing are fail-closed", async () => {
+  const [site, sitemap, robots, layout, env, disclaimer, verifier] = await Promise.all([
+    read("lib/site.ts"),
+    read("app/sitemap.ts"),
+    read("app/robots.ts"),
+    read("app/layout.tsx"),
+    read(".env.example"),
+    read("app/disclaimer/page.tsx"),
+    read("scripts/verify-static-output.mjs"),
+  ]);
+
+  assert.match(site, /name:\s*"Treadmill Lab"/);
+  for (const route of [
+    "/",
+    "/treadmill-calorie-calculator",
+    "/treadmill-pace-calculator",
+    "/treadmill-incline-calculator",
+    "/about",
+    "/contact",
+    "/privacy",
+    "/terms",
+    "/disclaimer",
+  ]) {
+    assert.ok(site.includes(`href: "${route}"`), `missing public route: ${route}`);
+  }
+  assert.match(sitemap, /\.\.\.productRoutes, \.\.\.trustRoutes/);
+  assert.match(robots, /NEXT_PUBLIC_INDEX_SITE === "true"/);
+  assert.match(robots, /disallow:\s*"\/"/);
+  assert.match(layout, /robots:\s*\{/);
+  assert.match(layout, /index:\s*indexSite/);
+  assert.match(env, /NEXT_PUBLIC_INDEX_SITE=false/);
+  assert.match(disclaimer, /estimates are not medical advice/i);
+  assert.match(verifier, /Expected 9 unique sitemap URLs/);
+});
+
+test("SEO pages expose page-specific social metadata and visible method sources", async () => {
+  const sources = await Promise.all(calculatorRoutes.map(({ file }) => read(file)));
+
+  for (const source of sources) {
+    assert.match(source, /openGraph:/);
+    assert.match(source, /twitter:/);
+    assert.match(source, /alternates:\s*\{ canonical:/);
+  }
+
+  const publicCopy = sources.join("\n");
+  assert.match(publicCopy, /American College of Sports Medicine/);
+  assert.match(publicCopy, /1 mile = 1\.609344 kilometers/);
+  assert.match(publicCopy, /href="https:\/\//);
+  assert.doesNotMatch(publicCopy, /medically accurate|medical accuracy/i);
+});
+
+test("product-owned brand sources and analytics-pending decision are recorded", async () => {
+  const [icon, social, checklist, readme, env] = await Promise.all([
+    read("public/favicon-source.svg"),
+    read("public/og-image-source.svg"),
+    read("docs/launch-checklist.md"),
+    read("README.md"),
+    read(".env.example"),
+  ]);
+
+  assert.match(icon, /Treadmill Lab/);
+  assert.match(social, /Treadmill Lab/);
+  assert.match(social, /Treadmill Calculator/);
+  assert.match(checklist, /Analytics status: analytics-pending/);
+  assert.match(checklist, /Consent decision:/);
+  assert.match(checklist, /Business-event allowlist: none/i);
+  assert.match(readme, /Treadmill Lab/);
+  assert.doesNotMatch([checklist, readme, env].join("\n"), /Example SEO Site|https:\/\/example\.com|REPLACE_BEFORE_LAUNCH/);
+  assert.doesNotMatch(env, /G-[A-Z0-9]{6,}/);
+});

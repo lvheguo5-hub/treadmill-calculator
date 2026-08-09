@@ -7,6 +7,20 @@ export const metadata: Metadata = {
   description:
     "Estimate treadmill calories from weight, speed, incline, and workout duration with a transparent ACSM-based formula.",
   alternates: { canonical: "/treadmill-calorie-calculator" },
+  openGraph: {
+    title: "Treadmill Calorie Calculator",
+    description:
+      "Estimate treadmill calories from weight, speed, incline, and workout duration with a transparent ACSM-based formula.",
+    url: "/treadmill-calorie-calculator",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Treadmill calorie calculator" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Treadmill Calorie Calculator",
+    description:
+      "Estimate treadmill calories from weight, speed, incline, and workout duration with a transparent ACSM-based formula.",
+    images: ["/og-image.png"],
+  },
 };
 
 export default function TreadmillCalorieCalculatorPage() {
@@ -37,6 +51,9 @@ export default function TreadmillCalorieCalculatorPage() {
             Calories = VO₂ (ml/kg/min) × weight (kg) ÷ 1,000 × 5 × minutes. The walking
             equation is used below 8 km/h; the running equation is used at 8 km/h and above.
           </p>
+          <p className="source-list">
+            Source: <a href="https://acsm.org/commonly-used-equations-provided-on-exams/" target="_blank" rel="noreferrer">American College of Sports Medicine metabolic equation reference</a>.
+          </p>
         </section>
         <section>
           <h2>Example</h2>
@@ -52,6 +69,9 @@ export default function TreadmillCalorieCalculatorPage() {
             Machines may use different assumptions or sensor inputs. Treat both as estimates,
             especially if the machine does not know your current weight.
           </p>
+          <p className="source-list">
+            A <a href="https://pubmed.ncbi.nlm.nih.gov/26679617/" target="_blank" rel="noreferrer">peer-reviewed comparison of walking equations</a> documents prediction error and underestimation in generalized equations.
+          </p>
         </section>
       </article>
 
@@ -66,4 +86,3 @@ export default function TreadmillCalorieCalculatorPage() {
     </div>
   );
 }
-

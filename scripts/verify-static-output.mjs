@@ -1,6 +1,11 @@
 import { readFile, stat } from "node:fs/promises";
 
 const failures = [];
+const indexSite = process.env.NEXT_PUBLIC_INDEX_SITE === "true";
+const expectedSiteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  "https://treadmill-calculator-free.vercel.app"
+).replace(/\/+$/, "");
 
 async function exists(path) {
   try {
@@ -17,7 +22,19 @@ function outputCandidates(url) {
   return [`out${pathname}.html`, `out${pathname}/index.html`];
 }
 
-for (const requiredFile of ["out/robots.txt", "out/sitemap.xml", "out/_headers"]) {
+for (const requiredFile of [
+  "out/robots.txt",
+  "out/sitemap.xml",
+  "out/manifest.webmanifest",
+  "out/_headers",
+  "out/favicon.ico",
+  "out/favicon-16x16.png",
+  "out/favicon-32x32.png",
+  "out/apple-touch-icon.png",
+  "out/android-chrome-192x192.png",
+  "out/android-chrome-512x512.png",
+  "out/og-image.png",
+]) {
   if (!(await exists(requiredFile))) failures.push(`Missing static output: ${requiredFile}`);
 }
 
@@ -25,10 +42,18 @@ let locations = [];
 if (await exists("out/sitemap.xml")) {
   const sitemap = await readFile("out/sitemap.xml", "utf8");
   locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  if (locations.length !== 5 || new Set(locations).size !== 5) {
-    failures.push(`Expected 5 unique sitemap URLs, found ${locations.length}`);
+  if (locations.length !== 9 || new Set(locations).size !== 9) {
+    failures.push(`Expected 9 unique sitemap URLs, found ${locations.length}`);
+  }
+  for (const location of locations) {
+    if (!location.startsWith(`${expectedSiteUrl}/`) && location !== expectedSiteUrl) {
+      failures.push(`Sitemap URL does not use configured site URL: ${location}`);
+    }
   }
 }
+
+const titles = new Set();
+const canonicals = new Set();
 
 for (const location of locations) {
   const candidates = outputCandidates(location);
@@ -37,18 +62,42 @@ for (const location of locations) {
     failures.push(`Missing exported page for ${location}`);
     continue;
   }
+
   const html = await readFile(candidates[file], "utf8");
-  if (!/<title>[^<]+<\/title>/.test(html)) failures.push(`Missing title: ${location}`);
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+
+  if (!title) failures.push(`Missing title: ${location}`);
+  else if (titles.has(title)) failures.push(`Duplicate title: ${title}`);
+  else titles.add(title);
+
   if (!/<h1[^>]*>/.test(html)) failures.push(`Missing H1: ${location}`);
-  if (!html.includes(`rel="canonical"`)) failures.push(`Missing canonical: ${location}`);
+  if (!canonical) failures.push(`Missing canonical: ${location}`);
+  else if (canonicals.has(canonical)) failures.push(`Duplicate canonical: ${canonical}`);
+  else canonicals.add(canonical);
+
+  if (!html.includes('property="og:title"')) failures.push(`Missing Open Graph title: ${location}`);
+  if (!html.includes('property="og:url"')) failures.push(`Missing Open Graph URL: ${location}`);
+  if (!html.includes('name="twitter:card"')) failures.push(`Missing Twitter card: ${location}`);
+  if (!html.includes("Treadmill Lab")) failures.push(`Missing product brand: ${location}`);
   if (/Example SEO Site|https:\/\/example\.com|REPLACE_BEFORE_LAUNCH/i.test(html)) {
     failures.push(`Unreplaced release placeholder: ${location}`);
   }
+
+  const hasNoindex = /<meta name="robots" content="[^"]*noindex/i.test(html);
+  if (!indexSite && !hasNoindex) failures.push(`Preview page is missing noindex: ${location}`);
+  if (indexSite && hasNoindex) failures.push(`Index-enabled page still has noindex: ${location}`);
 }
 
 if (await exists("out/robots.txt")) {
   const robots = await readFile("out/robots.txt", "utf8");
   if (!robots.includes("sitemap.xml")) failures.push("robots.txt lacks sitemap.xml");
+  if (!indexSite && !robots.includes("Disallow: /")) {
+    failures.push("Preview robots.txt must disallow crawling");
+  }
+  if (indexSite && !robots.includes("Allow: /")) {
+    failures.push("Index-enabled robots.txt must allow crawling");
+  }
 }
 
 if (await exists("out/_headers")) {
@@ -59,7 +108,7 @@ if (await exists("out/_headers")) {
     "Permissions-Policy: camera=(), microphone=(), geolocation=()",
     "X-Frame-Options: SAMEORIGIN",
   ]) {
-    if (!headers.includes(header)) failures.push(`Missing Cloudflare header: ${header}`);
+    if (!headers.includes(header)) failures.push(`Missing static header: ${header}`);
   }
 }
 
@@ -67,5 +116,7 @@ if (failures.length) {
   console.error(failures.map((failure) => `- ${failure}`).join("\n"));
   process.exitCode = 1;
 } else {
-  console.log(`Verified ${locations.length} exported pages and crawl/security contracts.`);
+  console.log(
+    `Verified ${locations.length} exported pages, unique metadata, ${indexSite ? "index" : "noindex"} crawl rules, brand assets, and security contracts.`,
+  );
 }

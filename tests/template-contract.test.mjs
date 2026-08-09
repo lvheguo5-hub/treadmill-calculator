@@ -172,6 +172,7 @@ test("provides a shared shell and all required trust pages", async () => {
     contact,
     privacy,
     terms,
+    disclaimer,
   ] = await Promise.all([
     read("app/layout.tsx"),
     read("app/sitemap.ts"),
@@ -182,24 +183,25 @@ test("provides a shared shell and all required trust pages", async () => {
     read("app/contact/page.tsx"),
     read("app/privacy/page.tsx"),
     read("app/terms/page.tsx"),
+    read("app/disclaimer/page.tsx"),
   ]);
 
   assert.match(layout, /<SiteHeader \/>/);
   assert.match(layout, /<SiteFooter \/>/);
   assert.match(site, /productRoutes/);
   assert.match(site, /trustRoutes/);
-  assert.match(site, /REPLACE_BEFORE_LAUNCH/);
   assert.match(sitemap, /productRoutes/);
   assert.match(sitemap, /trustRoutes/);
-  for (const route of ["about", "contact", "privacy", "terms"]) {
+  for (const route of ["about", "contact", "privacy", "terms", "disclaimer"]) {
     assert.ok(site.includes(`/${route}`));
   }
   assert.match(header, /productRoutes/);
   assert.match(footer, /trustRoutes/);
   assert.match(about, /<h1>About/);
   assert.match(contact, /contactEmail/);
-  assert.match(privacy, /REPLACE_BEFORE_LAUNCH/);
-  assert.match(terms, /REPLACE_BEFORE_LAUNCH/);
+  assert.doesNotMatch([site, about, contact, privacy, terms, disclaimer].join("\n"), /REPLACE_BEFORE_LAUNCH/);
+  assert.match(privacy, /browser/i);
+  assert.match(disclaimer, /not medical advice/i);
 });
 
 test("provides one-command verification with a release placeholder gate", async () => {
@@ -225,5 +227,5 @@ test("provides one-command verification with a release placeholder gate", async 
   ]) {
     assert.ok(verifier.includes(required));
   }
-  assert.match(readme, /intentionally fails/);
+  assert.match(readme, /Treadmill Lab/);
 });

@@ -1,58 +1,62 @@
-# Site Launch Checklist
+# Treadmill Lab Launch Checklist
 
-Canonical production URL: 未确认
-Launch status: 未确认
+Canonical production URL: not assigned; planned preview default is `https://treadmill-calculator-free.vercel.app`
+Launch status: local implementation in progress; no external deployment claimed
 
 ## Release identity
 
-- Repository: 未确认
-- Deployment provider/project: 未确认
-- Deployed source commit: 未确认
-- Deployment ID: 未确认
-- Preview URL: 未确认
+- Repository: local independent repository `treadmill-calculator`
+- Deployment provider/project: Vercel / `treadmill-calculator-free` planned, not created or verified here
+- Deployed source commit: not deployed
+- Deployment ID: not deployed
+- Preview URL: not verified
 
 ## Automated and browser verification
 
-- Typecheck/lint/tests/build/static verification: 未确认
-- Desktop/mobile/core/failure flows: 未确认
-- Sitemap route count and production HTTP results: 未确认
-- HTTPS/canonical/apex/www path and query-string behavior: 未确认
-- Security headers: 未确认
+- Typecheck/lint/tests/build/static verification: pending final acceptance run
+- Desktop/mobile/core/failure flows: pending final local browser acceptance
+- Sitemap route count and public HTTP results: 9 expected; production HTTP pending deployment
+- HTTPS/canonical/apex/www path and query-string behavior: pending custom domain
+- Security headers: static `_headers` configured; public response pending deployment
 
 ## Brand assets
 
-- Header/Footer mark and editable SVG source: 未确认
-- ICO, 16/32, Apple 180, Android 192/512, Manifest: 未确认
-- 1200×630 social image and page-specific share metadata: 未确认
-- Custom-domain asset and HTML verification: 未确认
+- Header/Footer mark and editable SVG source: implemented locally
+- ICO, 16/32, Apple 180, Android 192/512, Manifest: generated locally
+- 1200×630 social image and page-specific share metadata: implemented locally
+- Custom-domain asset and HTML verification: pending deployment
 
 ## GA4 and privacy
 
 - Analytics status: analytics-pending
-- Account/Property/Web Stream/Measurement ID: 未确认
-- Runtime dataLayer/gtag: 未确认
-- Analytics request: 未确认
-- Google Realtime/DebugView receipt: 未确认
-- Privacy Policy and consent/CMP/Consent Mode decision: 未确认
-- Internal-traffic marker (`_internal=1`) and GA4 filter state (`Testing` by default): 未确认
-- Tagged owner-browser collect request carries `traffic_type=internal`: 未确认
-- Product-specific business-event allowlist and parameter privacy review: 未确认
+- Account/Property/Web Stream/Measurement ID: none configured; new property requires external account gate
+- Runtime dataLayer/gtag: disabled while Measurement ID is empty
+- Analytics request: not applicable while disabled
+- Google Realtime/DebugView receipt: pending a new approved stream
+- Consent decision: no CMP or Consent Mode is deployed because GA4 is disabled; audience/region review is required before activation
+- Privacy Policy: documents browser-local inputs and the current disabled analytics state
+- Internal-traffic marker (`_internal=1`) and GA4 filter state (`Testing` by default): inactive until a correct stream exists
+- Tagged owner-browser collect request carries `traffic_type=internal`: pending a correct stream
+- Product-specific business-event allowlist: none; calculator inputs and free text are prohibited analytics parameters
 
 ## DNS and mail
 
-- Before/after DNS inventory: 未确认
-- MX/SPF/DKIM/DMARC protection: 未确认
-- Authoritative delegation and public resolvers: 未确认
-- Branded email send/receive: 未确认
-- DNS/deployment/source rollback: 未确认
+- Before/after DNS inventory: no custom domain authorized or changed
+- MX/SPF/DKIM/DMARC protection: not applicable until a domain is explicitly authorized
+- Authoritative delegation and public resolvers: pending custom domain
+- Branded email send/receive: no branded email claimed
+- DNS/deployment/source rollback: source commits available; DNS and deployment points pending
 
 ## Google Search Console
 
-- Property: 未确认
-- Sitemap submission/discovered pages: 未确认
-- Representative indexing requests: 未确认
-- Confirmed indexed pages: 未确认
+- Property: not created or verified
+- Sitemap submission/discovered pages: not submitted
+- Representative indexing requests: not requested
+- Confirmed indexed pages: current preview is intentionally noindex
 
-## Open risks
+## Open risks and external gates
 
-- 未确认
+- Root agent must create and verify the free public preview from a recorded source commit.
+- The preview must remain noindex until a custom domain and every canonical URL are verified.
+- A new GA4 property/stream, consent decision, request evidence, and Realtime/DebugView evidence remain external work.
+- No public contact inbox, custom domain, DNS record, GSC property, or production response has been verified.

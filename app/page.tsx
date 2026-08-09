@@ -8,6 +8,20 @@ export const metadata: Metadata = {
   description:
     "Calculate treadmill pace, distance, incline effort, and estimated calories in metric or imperial units.",
   alternates: { canonical: "/" },
+  openGraph: {
+    title: "Treadmill Calculator: Pace, Distance, Incline & Calories",
+    description:
+      "Calculate treadmill pace, distance, incline effort, and estimated calories in metric or imperial units.",
+    url: "/",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Treadmill Lab calculator results" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Treadmill Calculator: Pace, Distance, Incline & Calories",
+    description:
+      "Calculate treadmill pace, distance, incline effort, and estimated calories in metric or imperial units.",
+    images: ["/og-image.png"],
+  },
 };
 
 export default function HomePage() {
@@ -76,11 +90,28 @@ export default function HomePage() {
           <p className="eyebrow">Transparent method</p>
           <h2>What this calculator does</h2>
         </div>
-        <p>
-          It converts units exactly, derives distance from speed and time, and applies the
-          ACSM walking or running metabolic equation. Results are estimates for comparison,
-          not readings from your treadmill or body.
-        </p>
+        <div>
+          <p>
+            It converts units exactly, derives distance from speed and time, and applies the
+            ACSM walking or running metabolic equation. Results are estimates for comparison,
+            not readings from your treadmill or body.
+          </p>
+          <p className="source-list">
+            Method references: the{" "}
+            <a href="https://acsm.org/commonly-used-equations-provided-on-exams/" target="_blank" rel="noreferrer">
+              American College of Sports Medicine equation reference
+            </a>
+            , the{" "}
+            <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8" target="_blank" rel="noreferrer">
+              NIST unit conversion table
+            </a>
+            , and a{" "}
+            <a href="https://pubmed.ncbi.nlm.nih.gov/26679617/" target="_blank" rel="noreferrer">
+              peer-reviewed walking-equation comparison
+            </a>
+            .
+          </p>
+        </div>
       </section>
     </div>
   );

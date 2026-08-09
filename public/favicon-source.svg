@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Treadmill Lab running belt mark</title>
+  <rect width="512" height="512" rx="112" fill="#1c3028"/>
+  <path d="M132 352h250" fill="none" stroke="#f5f6ed" stroke-linecap="round" stroke-width="42"/>
+  <path d="M152 314l74-164h154" fill="none" stroke="#cbf45d" stroke-linecap="round" stroke-linejoin="round" stroke-width="46"/>
+  <circle cx="166" cy="384" r="24" fill="#ff8d5c"/>
+  <circle cx="358" cy="384" r="24" fill="#ff8d5c"/>
+</svg>

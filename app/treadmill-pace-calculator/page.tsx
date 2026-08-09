@@ -7,6 +7,20 @@ export const metadata: Metadata = {
   description:
     "Convert treadmill mph, km/h, min/mile, and min/km, then calculate distance for your workout time.",
   alternates: { canonical: "/treadmill-pace-calculator" },
+  openGraph: {
+    title: "Treadmill Pace Calculator",
+    description:
+      "Convert treadmill mph, km/h, min/mile, and min/km, then calculate distance for your workout time.",
+    url: "/treadmill-pace-calculator",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Treadmill pace calculator" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Treadmill Pace Calculator",
+    description:
+      "Convert treadmill mph, km/h, min/mile, and min/km, then calculate distance for your workout time.",
+    images: ["/og-image.png"],
+  },
 };
 
 export default function TreadmillPaceCalculatorPage() {
@@ -37,6 +51,9 @@ export default function TreadmillPaceCalculatorPage() {
             Pace in min/km = 60 ÷ km/h. Pace in min/mile = 60 ÷ mph. Unit conversion uses
             exactly 1 mile = 1.609344 kilometers.
           </p>
+          <p className="source-list">
+            Source: <a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8" target="_blank" rel="noreferrer">NIST Guide to the SI conversion factors</a>.
+          </p>
         </section>
         <section>
           <h2>Example</h2>
@@ -66,4 +83,3 @@ export default function TreadmillPaceCalculatorPage() {
     </div>
   );
 }
-

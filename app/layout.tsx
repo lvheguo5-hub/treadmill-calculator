@@ -6,6 +6,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
+const indexSite = process.env.NEXT_PUBLIC_INDEX_SITE === "true";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
@@ -14,6 +16,15 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   alternates: { canonical: "/" },
+  robots: {
+    index: indexSite,
+    follow: indexSite,
+    googleBot: {
+      index: indexSite,
+      follow: indexSite,
+      noimageindex: !indexSite,
+    },
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "16x16 32x32", type: "image/x-icon" },
@@ -50,7 +61,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: siteConfig.name,
+        alt: "Treadmill Lab calculator preview",
       },
     ],
   },
