@@ -35,9 +35,11 @@ meta values plus the Vercel header configuration.
   custom canonical domain is bound and verified. Preview pages emit noindex in both
   robots and googlebot meta while `robots.txt` stays `Allow: /`, so crawlers can
   observe the page-level directive.
-- `NEXT_PUBLIC_GA_MEASUREMENT_ID` is empty. Analytics remains `analytics-pending`;
-  do not enable it until the Privacy Policy and consent decision are current and
-  runtime requests plus Realtime/DebugView can be verified.
+- Production uses the product-owned Treadmill Lab GA4 stream through
+  `NEXT_PUBLIC_GA_MEASUREMENT_ID`. Analytics is `analytics-consent-gated`: no
+  Google Analytics script or request is loaded until the visitor chooses
+  **Allow analytics**; runtime requests and Realtime/DebugView still require
+  production verification.
 - Calculator form values must never be sent to analytics.
 
 Editable brand sources live at `public/favicon-source.svg` and

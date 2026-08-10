@@ -40,15 +40,15 @@ Launch status: public noindex preview verified; custom-domain/indexed production
 
 ## GA4 and privacy
 
-- Analytics status: analytics-pending
-- Account/Property/Web Stream/Measurement ID: none configured; new property requires external account gate
-- Runtime dataLayer/gtag: disabled while Measurement ID is empty
-- Analytics request: not applicable while disabled
-- Google Realtime/DebugView receipt: pending a new approved stream
-- Consent decision: no CMP or Consent Mode is deployed because GA4 is disabled; audience/region review is required before activation
-- Privacy Policy: documents browser-local inputs and the current disabled analytics state
-- Internal-traffic marker (`_internal=1`) and GA4 filter state (`Testing` by default): inactive until a correct stream exists
-- Tagged owner-browser collect request carries `traffic_type=internal`: pending a correct stream
+- Analytics status: analytics-consent-gated
+- Account/Property/Web Stream/Measurement ID: `Treadmill Lab` / `Treadmill Lab Web` / `G-N8299S9GXJ`; no previous product ID is reused
+- Runtime dataLayer/gtag: absent before explicit visitor consent; a valid production environment ID is also required
+- Analytics request: production pre-consent/allow/deny network receipt pending the consent release deployment
+- Google Realtime/DebugView receipt: pending the consent release deployment
+- Consent decision: explicit opt-in; `No thanks` loads no Google tag, and `Analytics settings` reopens the choice and clears known first-party GA cookies on withdrawal
+- Privacy Policy: documents consent-gated GA4, local choice storage, possible first-party `_ga` cookies, and prohibited calculator-input collection
+- Internal-traffic marker (`_internal=1`) is supported; GA4 internal-traffic filter and tagged-owner receipt remain pending
+- Tagged owner-browser collect request carries `traffic_type=internal`: pending production verification
 - Product-specific business-event allowlist: none; calculator inputs and free text are prohibited analytics parameters
 
 ## DNS and mail

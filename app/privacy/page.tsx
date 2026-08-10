@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <article className="trust-page">
-      <p className="eyebrow">Last updated August 10, 2026</p>
+      <p className="eyebrow">Last updated August 11, 2026</p>
       <h1>Privacy Policy</h1>
       <h2>Calculator inputs</h2>
       <p>
@@ -27,23 +27,26 @@ export default function PrivacyPage() {
       </p>
       <h2>Analytics status</h2>
       <p>
-        Google Analytics is disabled in the current preview because no Measurement ID is
-        configured. Calculator values are not analytics events or event parameters. Analytics
-        will not be enabled until the privacy and consent decision is reviewed for the intended
-        audience and region.
+        Google Analytics is configured but does not load until you choose <strong>Allow
+        analytics</strong> in the on-page control. Before that choice, the site sends no Google
+        Analytics request and sets no Google Analytics cookie. Calculator values are never
+        analytics events or event parameters. Google Signals and advertising-personalization
+        signals are disabled.
       </p>
       <h2>Cookies and hosting</h2>
       <p>
-        The site does not set a visitor cookie for calculator use. The optional owner-only
-        internal-traffic marker is inactive while analytics is disabled. The hosting provider
-        may process ordinary request information, such as IP address, browser type, and request
-        time, to deliver and secure the static files.
+        The site stores your analytics choice in browser localStorage. If you allow analytics,
+        Google Analytics may set first-party <code>_ga</code> cookies and process ordinary page,
+        browser, device, and approximate-location information. Use <strong>Analytics
+        settings</strong> to change the choice. The hosting provider may separately process
+        ordinary request information, such as IP address, browser type, and request time, to
+        deliver and secure the static files.
       </p>
       <h2>Retention and contact</h2>
       <p>
-        Treadmill Lab retains no calculator submissions. A public privacy contact is not yet
-        configured for this preview; the Contact page will be updated before a public inbox or
-        analytics service is activated.
+        Treadmill Lab retains no calculator submissions. A public privacy inbox is not yet
+        configured; material changes to analytics or data handling will be recorded on this
+        page with a new update date.
       </p>
     </article>
   );

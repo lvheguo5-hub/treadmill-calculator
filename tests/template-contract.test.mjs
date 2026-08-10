@@ -187,6 +187,19 @@ test("provides a guarded GA4 hook without a baked-in product ID", async () => {
   );
   assert.ok(analytics.includes("_internal=1"));
   assert.ok(analytics.includes("traffic_type: 'internal'"));
+  assert.ok(analytics.startsWith('"use client";'));
+  assert.ok(analytics.includes('const consentStorageKey = "analytics-consent-v1";'));
+  assert.ok(analytics.includes('consent !== "granted"'));
+  assert.ok(analytics.includes('document.createElement("script")'));
+  assert.ok(analytics.includes("localStorage.setItem(consentStorageKey"));
+  assert.match(analytics, /Allow analytics/);
+  assert.match(analytics, /No thanks/);
+  assert.match(analytics, /Analytics settings/);
+  assert.doesNotMatch(analytics, /import Script from "next\/script"/);
+  assert.ok(
+    analytics.indexOf('consent !== "granted"') <
+      analytics.indexOf('document.createElement("script")'),
+  );
   assert.ok(
     analytics.indexOf("gtag('set'") < analytics.indexOf("gtag('config'"),
   );
@@ -276,7 +289,7 @@ test("provides deterministic brand generation and launch evidence hooks", async 
     "Deployed source commit",
     "Deployment ID",
     "Brand assets",
-    "analytics-pending",
+    "analytics-consent-gated",
     "Realtime/DebugView",
     "DNS and mail",
     "Google Search Console",

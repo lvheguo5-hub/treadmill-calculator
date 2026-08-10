@@ -173,7 +173,7 @@ test("public formula copy follows explicit activity selection without a speed sw
   assert.doesNotMatch(publicCopy, /walking equation (?:is used )?below 8 km\/h/i);
 });
 
-test("product-owned brand sources and analytics-pending decision are recorded", async () => {
+test("product-owned brand sources and consent-gated analytics decision are recorded", async () => {
   const [icon, social, checklist, readme, env] = await Promise.all([
     read("public/favicon-source.svg"),
     read("public/og-image-source.svg"),
@@ -185,7 +185,7 @@ test("product-owned brand sources and analytics-pending decision are recorded", 
   assert.match(icon, /Treadmill Lab/);
   assert.match(social, /Treadmill Lab/);
   assert.match(social, /Treadmill Calculator/);
-  assert.match(checklist, /Analytics status: analytics-pending/);
+  assert.match(checklist, /Analytics status: analytics-consent-gated/);
   assert.match(checklist, /Consent decision:/);
   assert.match(checklist, /Business-event allowlist: none/i);
   assert.match(readme, /Treadmill Lab/);
