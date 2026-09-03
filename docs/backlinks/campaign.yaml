@@ -1,0 +1,16 @@
+schema_version: 1
+campaign_id: treadmill-lab-backlinks-2026-09
+product_id: treadmill-lab
+product_name: Treadmill Lab
+production_url: https://treadmilllab.com
+status: draft
+gofei_plan_ref: central-gofei-channel-review-TREADMILL-2026-09-03-A2
+allowed_channel_classes:
+  - editorial-outreach
+active_authorization_refs: []
+hard_gates:
+  - truthful_identity
+  - current_platform_rules
+  - payment
+  - reciprocal_link
+  - captcha_or_otp
