@@ -77,8 +77,11 @@ export function GoogleAnalytics({
     }
 
     window.dataLayer = window.dataLayer || [];
-    const gtag = (...args: unknown[]) => {
-      window.dataLayer?.push(args);
+    const gtag: (...args: unknown[]) => void = function () {
+      // gtag.js interprets Arguments as commands; plain arrays are not commands.
+      // Match Google's official bootstrap while retaining the typed call signature.
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer?.push(arguments);
     };
     window.gtag = gtag;
 
