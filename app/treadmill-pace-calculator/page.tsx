@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TreadmillCalculator } from "@/components/TreadmillCalculator";
+import { PaceConversionTable } from "@/components/TreadmillTables";
 
 export const metadata: Metadata = {
   title: "Treadmill Pace Calculator",
@@ -69,6 +70,64 @@ export default function TreadmillPaceCalculatorPage() {
             It changes effort, not the belt&apos;s distance calculation. Use the incline tool to
             compare estimated metabolic demand at the same speed.
           </p>
+        </section>
+      </article>
+
+      <section className="content-section">
+        <h2>Treadmill pace chart: mph to min/mile and min/km</h2>
+        <p>
+          Find your belt speed in the left column to read the matching pace per mile, pace per
+          kilometer, and how long a 5K takes at that speed. Every row uses the same conversion as
+          the calculator above, so the chart and the tool always agree.
+        </p>
+        <PaceConversionTable />
+      </section>
+
+      <article className="guide-grid">
+        <section>
+          <h2>Reading the chart for a workout</h2>
+          <p>
+            Pick your goal pace first, then look up the belt speed to type into the console. For a
+            10:00 min/mile easy run, set 6.0 mph. For a 5K in under 25 minutes, you need about
+            7.5 mph, which is 8:00 min/mile.
+          </p>
+          <p>
+            Interval sessions work the same way: look up one speed for the fast repeats and a
+            slower speed for the recovery jogs, and write both down before you start.
+          </p>
+        </section>
+        <section>
+          <h2>Why the same pace can feel different</h2>
+          <p>
+            Pace on a treadmill is set by the belt, so it stays perfectly even. Outdoors you push
+            against air and change speed on hills and corners, which is why an outdoor run at the
+            same pace often feels a little harder.
+          </p>
+          <p>
+            Many runners add a small incline, often 1%, to make flat treadmill running feel closer
+            to running outside. This changes effort but not the belt distance or the pace shown in
+            the chart.
+          </p>
+        </section>
+        <section>
+          <h2>Is my treadmill speed accurate?</h2>
+          <p>
+            Consoles are not always calibrated, and a watch indoors guesses distance from arm
+            swing because GPS cannot follow a run that stays in one place. When the two disagree,
+            neither number is automatically right.
+          </p>
+          <p>
+            To check a machine, mark the belt, measure its full length, then count how many times
+            the mark passes in one minute at a set speed. Belt length times revolutions per minute
+            gives the real speed.
+          </p>
+        </section>
+        <section>
+          <h2>More pace questions</h2>
+          <h3>How do I convert km/h to mph?</h3>
+          <p>Divide km/h by 1.609344. For example, 10 km/h is about 6.2 mph.</p>
+          <h3>What pace is 7 mph?</h3>
+          <p>7 mph is 8:34 per mile, or 5:20 per kilometer.</p>
         </section>
       </article>
 

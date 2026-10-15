@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TreadmillCalculator } from "@/components/TreadmillCalculator";
+import { CalorieEstimateTable } from "@/components/TreadmillTables";
 
 export const metadata: Metadata = {
   title: "Treadmill Calorie Calculator",
@@ -73,6 +74,43 @@ export default function TreadmillCalorieCalculatorPage() {
           </p>
           <p className="source-list">
             A <a href="https://pubmed.ncbi.nlm.nih.gov/26679617/" target="_blank" rel="noreferrer">peer-reviewed comparison of walking equations</a> documents prediction error and underestimation in generalized equations.
+          </p>
+        </section>
+      </article>
+
+      <section className="content-section">
+        <h2>Treadmill calories by speed and incline</h2>
+        <p>
+          This chart uses the same ACSM equations as the calculator for a 70 kg (154 lb) person
+          over 30 minutes. Calories scale with body weight and time, so a 35 kg heavier person
+          burns about half again as much, and a 60-minute session doubles each number.
+        </p>
+        <CalorieEstimateTable />
+      </section>
+
+      <article className="guide-grid">
+        <section>
+          <h2>Why incline matters so much</h2>
+          <p>
+            In the walking equation, raising the incline from 0% to 10% at 5 km/h more than
+            doubles the estimate. That is why a brisk 6 km/h walk at 10% incline burns about as
+            much as an 8 km/h run on a flat belt.
+          </p>
+          <p>
+            If you hold the handrails, you carry less of your own weight up the slope, so the real
+            cost is lower than any equation shows.
+          </p>
+        </section>
+        <section>
+          <h2>Why your treadmill console shows a different number</h2>
+          <p>
+            Many consoles use their own formula and a default body weight unless you enter yours.
+            Some count total calories, including what you would burn at rest, while others count
+            only the extra calories from exercise.
+          </p>
+          <p>
+            Use one method consistently to compare sessions, rather than mixing numbers from the
+            console, a watch, and this page.
           </p>
         </section>
       </article>
