@@ -13,6 +13,7 @@ export const productRoutes = [
   { href: "/", label: "Calculator" },
   { href: "/treadmill-calorie-calculator", label: "Calories" },
   { href: "/treadmill-pace-calculator", label: "Pace" },
+  { href: "/treadmill-pace-conversion-chart", label: "Pace chart" },
   { href: "/treadmill-incline-calculator", label: "Incline" },
 ] as const;
 

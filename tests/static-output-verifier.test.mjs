@@ -21,6 +21,7 @@ const routes = [
   "/",
   "/treadmill-calorie-calculator",
   "/treadmill-pace-calculator",
+  "/treadmill-pace-conversion-chart",
   "/treadmill-incline-calculator",
   "/about",
   "/contact",
@@ -127,7 +128,7 @@ function runVerifier(directory) {
 test("the static verifier rejects a canonical mutated away from its sitemap URL", async (t) => {
   const directory = await createStaticFixture(t);
   const initial = await runVerifier(directory);
-  assert.match(initial.stdout, /Verified 9 exported pages/);
+  assert.match(initial.stdout, /Verified 10 exported pages/);
 
   const aboutPage = routeOutputPath(directory, "/about");
   const html = await readFile(aboutPage, "utf8");

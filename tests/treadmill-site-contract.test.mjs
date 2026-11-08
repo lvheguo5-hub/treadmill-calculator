@@ -137,7 +137,7 @@ test("brand, public routes, and preview indexing are fail-closed", async () => {
   assert.match(verifier, /resolveSiteUrl/);
   assert.match(env, /NEXT_PUBLIC_INDEX_SITE=false/);
   assert.match(disclaimer, /estimates are not medical advice/i);
-  assert.match(verifier, /Expected 9 unique sitemap URLs/);
+  assert.match(verifier, /Expected 10 unique sitemap URLs/);
 });
 
 test("SEO pages expose page-specific social metadata and visible method sources", async () => {

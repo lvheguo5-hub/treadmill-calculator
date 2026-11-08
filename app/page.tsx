@@ -82,6 +82,11 @@ export default function HomePage() {
             <strong>Treadmill Incline Calculator</strong>
             <small>See how grade changes the equation result.</small>
           </Link>
+          <Link className="tool-card" href="/treadmill-pace-conversion-chart">
+            <span>Quick reference</span>
+            <strong>Treadmill Pace Conversion Chart</strong>
+            <small>Read mph and km/h tables with mile and kilometer pace.</small>
+          </Link>
         </div>
       </section>
 

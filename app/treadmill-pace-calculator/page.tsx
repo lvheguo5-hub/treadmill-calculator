@@ -80,6 +80,10 @@ export default function TreadmillPaceCalculatorPage() {
           kilometer, and how long a 5K takes at that speed. Every row uses the same conversion as
           the calculator above, so the chart and the tool always agree.
         </p>
+        <p>
+          For every 0.1 mph step from 1.0 to 12.0 mph and a metric table, see the{" "}
+          <Link href="/treadmill-pace-conversion-chart">Treadmill Pace Conversion Chart</Link>.
+        </p>
         <PaceConversionTable />
       </section>
 
