@@ -3,9 +3,12 @@ import test from "node:test";
 
 import {
   calculateTreadmillMetrics,
+  estimateTreadmillSteps,
   paceFromSpeed,
   parsePaceMinutes,
   speedFromPace,
+  STEP_LENGTH_FACTORS,
+  STEP_LIMITS,
   TREADMILL_LIMITS,
 } from "../lib/treadmill-calculations.mjs";
 
@@ -338,4 +341,87 @@ test("supported boundary values in both unit systems always return finite result
 
 test("operational limits publish the incline range", () => {
   assert.deepEqual(TREADMILL_LIMITS.inclinePercent, { min: 0, max: 30 });
+});
+
+test("documents the step-length factors used for the estimate", () => {
+  assert.equal(STEP_LENGTH_FACTORS.walking, 0.413);
+  assert.ok(STEP_LENGTH_FACTORS.running > STEP_LENGTH_FACTORS.walking);
+});
+
+test("walking steps use height x 0.413 for step length (3 mph, 16 min, 170 cm)", () => {
+  const result = estimateTreadmillSteps({
+    speed: 3,
+    speedUnit: "mph",
+    durationMinutes: 16,
+    activityType: "walking",
+    height: 170,
+    lengthUnit: "cm",
+  });
+
+  assert.equal(result.stepLength.centimeters, 70.2);
+  assert.equal(result.stepLength.source, "height");
+  assert.equal(result.stepLength.factor, 0.413);
+  assert.equal(result.distance.miles, 0.8);
+  assert.equal(result.distance.kilometers, 1.29);
+  // 0.8 mi = 1287.475 m; 1287.475 / 0.7021 m = 1833.8 steps
+  assert.equal(result.steps, 1834);
+  assert.equal(result.stepsPerMinute, 115);
+});
+
+test("running uses the larger step-length factor, so fewer steps at the same belt speed", () => {
+  const walk = estimateTreadmillSteps({ speed: 5, speedUnit: "mph", durationMinutes: 10, activityType: "walking", height: 170 });
+  const run = estimateTreadmillSteps({ speed: 5, speedUnit: "mph", durationMinutes: 10, activityType: "running", height: 170 });
+
+  assert.ok(run.stepLength.centimeters > walk.stepLength.centimeters);
+  assert.ok(run.steps < walk.steps);
+  assert.equal(run.stepLength.factor, STEP_LENGTH_FACTORS.running);
+});
+
+test("mph and km/h inputs agree, and inches and centimeters agree", () => {
+  const mph = estimateTreadmillSteps({ speed: 3, speedUnit: "mph", durationMinutes: 20, activityType: "walking", height: 170, lengthUnit: "cm" });
+  const kmh = estimateTreadmillSteps({ speed: 3 * 1.609344, speedUnit: "kmh", durationMinutes: 20, activityType: "walking", height: 170, lengthUnit: "cm" });
+  const inches = estimateTreadmillSteps({ speed: 3, speedUnit: "mph", durationMinutes: 20, activityType: "walking", height: 170 / 2.54, lengthUnit: "in" });
+
+  assert.equal(kmh.steps, mph.steps);
+  assert.equal(inches.steps, mph.steps);
+});
+
+test("a known step length overrides height", () => {
+  const result = estimateTreadmillSteps({
+    speed: 6,
+    speedUnit: "kmh",
+    durationMinutes: 30,
+    activityType: "walking",
+    height: 150,
+    stepLength: 75,
+    lengthUnit: "cm",
+  });
+
+  assert.equal(result.stepLength.source, "override");
+  assert.equal(result.stepLength.factor, null);
+  assert.equal(result.stepLength.centimeters, 75);
+  assert.equal(result.steps, 4000); // 3000 m / 0.75 m
+  assert.equal(result.stepsPerMinute, 133);
+});
+
+test("steps scale linearly with time", () => {
+  const base = { speed: 2, speedUnit: "mph", activityType: "walking", height: 170 };
+  const ten = estimateTreadmillSteps({ ...base, durationMinutes: 10 }).raw.steps;
+  const sixty = estimateTreadmillSteps({ ...base, durationMinutes: 60 }).raw.steps;
+
+  assert.ok(Math.abs(sixty - ten * 6) < 1e-9);
+});
+
+test("step estimates reject invalid inputs with readable errors", () => {
+  const valid = { speed: 3, speedUnit: "mph", durationMinutes: 10, activityType: "walking", height: 170 };
+
+  assert.throws(() => estimateTreadmillSteps({ ...valid, speed: 0 }), /Speed/);
+  assert.throws(() => estimateTreadmillSteps({ ...valid, durationMinutes: 0 }), /Duration/);
+  assert.throws(() => estimateTreadmillSteps({ ...valid, durationMinutes: 2000 }), /between 0.1 and 1440/);
+  assert.throws(() => estimateTreadmillSteps({ ...valid, activityType: "cycling" }), /walking or running/);
+  assert.throws(() => estimateTreadmillSteps({ ...valid, height: undefined }), /Height/);
+  assert.throws(() => estimateTreadmillSteps({ ...valid, height: NaN }), /Height/);
+  assert.throws(() => estimateTreadmillSteps({ ...valid, height: STEP_LIMITS.height.cm.max + 1 }), /Height must be between/);
+  assert.throws(() => estimateTreadmillSteps({ ...valid, stepLength: 5 }), /Step length must be between/);
+  assert.throws(() => estimateTreadmillSteps({ ...valid, lengthUnit: "ft" }), /cm or in/);
 });

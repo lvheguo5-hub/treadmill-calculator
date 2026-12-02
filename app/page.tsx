@@ -4,22 +4,22 @@ import { TreadmillCalculator } from "@/components/TreadmillCalculator";
 import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Treadmill Calculator: Pace, Distance, Incline & Calories",
+  title: "Treadmill Calculator – Pace, Speed, Steps & Calories",
   description:
-    "Calculate treadmill pace, distance, incline effort, and estimated calories in metric or imperial units.",
+    "Calculate treadmill pace, speed, distance, steps and calories in mph or km/h. Free, no sign-up, with focused calculators for pace, incline and steps.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Treadmill Calculator: Pace, Distance, Incline & Calories",
+    title: "Treadmill Calculator – Pace, Speed, Steps & Calories",
     description:
-      "Calculate treadmill pace, distance, incline effort, and estimated calories in metric or imperial units.",
+      "Calculate treadmill pace, speed, distance, steps and calories in mph or km/h. Free, no sign-up, with focused calculators for pace, incline and steps.",
     url: "/",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Treadmill Lab calculator results" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Treadmill Calculator: Pace, Distance, Incline & Calories",
+    title: "Treadmill Calculator – Pace, Speed, Steps & Calories",
     description:
-      "Calculate treadmill pace, distance, incline effort, and estimated calories in metric or imperial units.",
+      "Calculate treadmill pace, speed, distance, steps and calories in mph or km/h. Free, no sign-up, with focused calculators for pace, incline and steps.",
     images: ["/og-image.png"],
   },
 };
@@ -86,6 +86,11 @@ export default function HomePage() {
             <span>Quick reference</span>
             <strong>Treadmill Pace Conversion Chart</strong>
             <small>Read mph and km/h tables with mile and kilometer pace.</small>
+          </Link>
+          <Link className="tool-card" href="/treadmill-steps-calculator">
+            <span>Steps estimate</span>
+            <strong>Treadmill Steps Calculator</strong>
+            <small>Estimate steps and steps per minute from speed and time.</small>
           </Link>
         </div>
       </section>

@@ -8,7 +8,7 @@ const calculatorRoutes = [
   {
     file: "app/page.tsx",
     h1: "Treadmill Calculator",
-    title: "Treadmill Calculator: Pace, Distance, Incline & Calories",
+    title: "Treadmill Calculator – Pace, Speed, Steps & Calories",
   },
   {
     file: "app/treadmill-calorie-calculator/page.tsx",
@@ -137,7 +137,7 @@ test("brand, public routes, and preview indexing are fail-closed", async () => {
   assert.match(verifier, /resolveSiteUrl/);
   assert.match(env, /NEXT_PUBLIC_INDEX_SITE=false/);
   assert.match(disclaimer, /estimates are not medical advice/i);
-  assert.match(verifier, /Expected 10 unique sitemap URLs/);
+  assert.match(verifier, /Expected 11 unique sitemap URLs/);
 });
 
 test("SEO pages expose page-specific social metadata and visible method sources", async () => {

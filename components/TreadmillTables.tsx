@@ -1,4 +1,9 @@
-import { calculateTreadmillMetrics, paceFromSpeed } from "@/lib/treadmill-calculations.mjs";
+import {
+  calculateTreadmillMetrics,
+  estimateTreadmillSteps,
+  paceFromSpeed,
+  type ActivityType,
+} from "@/lib/treadmill-calculations.mjs";
 
 const MPH_ROWS = Array.from({ length: 15 }, (_, index) => 3 + index * 0.5);
 const KM_PER_MILE = 1.609344;
@@ -85,6 +90,90 @@ export function CalorieEstimateTable() {
                 });
                 return <td key={grade}>{result.calories.estimate} kcal</td>;
               })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export const STEP_TABLE_SPEEDS_MPH = Array.from({ length: 9 }, (_, index) => 2 + index * 0.5);
+export const STEP_TABLE_HEIGHTS_CM = [160, 170, 180] as const;
+export const STEP_TABLE_MID_HEIGHT_CM = 170;
+export const STEP_TABLE_MINUTES = [10, 20, 30, 60] as const;
+
+const GAIT_LABEL: Record<ActivityType, string> = { walking: "Walking", running: "Running" };
+
+function stepsAt(mph: number, minutes: number, heightCm: number, activityType: ActivityType) {
+  return estimateTreadmillSteps({
+    speed: mph,
+    speedUnit: "mph",
+    durationMinutes: minutes,
+    activityType,
+    height: heightCm,
+    lengthUnit: "cm",
+  }).steps;
+}
+
+export function StepsPerMinuteTable({ activityType }: { activityType: ActivityType }) {
+  return (
+    <div className="table-scroll" tabIndex={0} role="region" aria-label={`${GAIT_LABEL[activityType]} steps per minute table`}>
+      <table className="data-table">
+        <caption>
+          {GAIT_LABEL[activityType]} steps per minute by treadmill speed and height (estimate)
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">mph</th>
+            <th scope="col">km/h</th>
+            {STEP_TABLE_HEIGHTS_CM.map((height) => (
+              <th key={height} scope="col">{height} cm</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {STEP_TABLE_SPEEDS_MPH.map((mph) => (
+            <tr key={mph}>
+              <th scope="row">{mph.toFixed(1)}</th>
+              <td>{(mph * KM_PER_MILE).toFixed(1)}</td>
+              {STEP_TABLE_HEIGHTS_CM.map((height) => (
+                <td key={height}>{stepsAt(mph, 1, height, activityType)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function TotalStepsTable({ activityType }: { activityType: ActivityType }) {
+  return (
+    <div className="table-scroll" tabIndex={0} role="region" aria-label={`${GAIT_LABEL[activityType]} total steps table`}>
+      <table className="data-table">
+        <caption>
+          {GAIT_LABEL[activityType]} total steps at {STEP_TABLE_MID_HEIGHT_CM} cm height (estimate)
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">mph</th>
+            <th scope="col">km/h</th>
+            {STEP_TABLE_MINUTES.map((minutes) => (
+              <th key={minutes} scope="col">{minutes} min</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {STEP_TABLE_SPEEDS_MPH.map((mph) => (
+            <tr key={mph}>
+              <th scope="row">{mph.toFixed(1)}</th>
+              <td>{(mph * KM_PER_MILE).toFixed(1)}</td>
+              {STEP_TABLE_MINUTES.map((minutes) => (
+                <td key={minutes}>
+                  {stepsAt(mph, minutes, STEP_TABLE_MID_HEIGHT_CM, activityType).toLocaleString("en-US")}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>

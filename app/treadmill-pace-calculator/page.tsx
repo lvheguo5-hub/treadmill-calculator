@@ -99,6 +99,10 @@ export default function TreadmillPaceCalculatorPage() {
             Interval sessions work the same way: look up one speed for the fast repeats and a
             slower speed for the recovery jogs, and write both down before you start.
           </p>
+          <p>
+            Want to know roughly how many steps a session adds up to? Try the{" "}
+            <Link href="/treadmill-steps-calculator">Treadmill Steps Calculator</Link>.
+          </p>
         </section>
         <section>
           <h2>Why the same pace can feel different</h2>
@@ -141,6 +145,7 @@ export default function TreadmillPaceCalculatorPage() {
           <Link href="/treadmill-calorie-calculator">Calorie calculator</Link>
           <Link href="/treadmill-pace-calculator">Pace calculator</Link>
           <Link href="/treadmill-incline-calculator">Incline calculator</Link>
+          <Link href="/treadmill-steps-calculator">Steps calculator</Link>
         </nav>
       </section>
     </div>

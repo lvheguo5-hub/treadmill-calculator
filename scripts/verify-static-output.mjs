@@ -46,8 +46,8 @@ let locations = [];
 if (await exists("out/sitemap.xml")) {
   const sitemap = await readFile("out/sitemap.xml", "utf8");
   locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  if (locations.length !== 10 || new Set(locations).size !== 10) {
-    failures.push(`Expected 10 unique sitemap URLs, found ${locations.length}`);
+  if (locations.length !== 11 || new Set(locations).size !== 11) {
+    failures.push(`Expected 11 unique sitemap URLs, found ${locations.length}`);
   }
   for (const location of locations) {
     if (!location.startsWith(`${expectedSiteUrl}/`) && location !== expectedSiteUrl) {

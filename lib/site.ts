@@ -15,6 +15,7 @@ export const productRoutes = [
   { href: "/treadmill-pace-calculator", label: "Pace" },
   { href: "/treadmill-pace-conversion-chart", label: "Pace chart" },
   { href: "/treadmill-incline-calculator", label: "Incline" },
+  { href: "/treadmill-steps-calculator", label: "Steps" },
 ] as const;
 
 export const trustRoutes = [

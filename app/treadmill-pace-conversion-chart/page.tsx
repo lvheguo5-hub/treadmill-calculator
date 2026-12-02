@@ -133,7 +133,9 @@ export default function TreadmillPaceConversionChartPage() {
           <p>
             Use the <Link href="/treadmill-pace-calculator">Treadmill Pace Calculator</Link> to
             enter a specific speed or pace and calculate distance for a workout duration.
-            The chart is a quick reference; the calculator handles your own inputs.
+            The chart is a quick reference; the calculator handles your own inputs. To turn a
+            speed and time into steps, use the{" "}
+            <Link href="/treadmill-steps-calculator">Treadmill Steps Calculator</Link>.
           </p>
         </section>
       </article>
